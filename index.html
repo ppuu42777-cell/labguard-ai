@@ -1,0 +1,4322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabGuard AI — University Engineering Lab Safety Risk Scanner</title>
+  <style>
+    :root {
+      --bg-0: #060a12;
+      --bg-1: #0b1120;
+      --bg-2: #111a2e;
+      --bg-3: #16223a;
+      --bg-card: rgba(15, 23, 42, 0.84);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text-0: #f1f5f9;
+      --text-1: #cbd5e1;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --sky: #38bdf8;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-0);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(34, 211, 238, 0.11), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% -5%, rgba(129, 140, 248, 0.10), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-0);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(6, 10, 18, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(129, 140, 248, 0.24));
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.7);
+      color: var(--text-1);
+      white-space: nowrap;
+    }
+
+    .badge-cyan {
+      background: var(--cyan-dim);
+      border-color: rgba(34, 211, 238, 0.35);
+      color: var(--cyan);
+    }
+
+    .badge-indigo {
+      background: var(--indigo-dim);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #a5b4fc;
+    }
+
+    .badge-amber {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .badge-red {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, 0.38);
+      color: #f87171;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-0);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(30, 41, 59, 0.98);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #2563eb);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      border-color: rgba(103, 232, 249, 0.8);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(52, 211, 153, 0.75);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+    }
+
+    /* Presets Strip */
+    .presets-bar {
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .presets-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      scrollbar-width: thin;
+    }
+
+    .presets-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-2);
+      white-space: nowrap;
+      padding-right: 6px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-1);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .preset-chip.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.16);
+      color: #ecfeff;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+    }
+
+    .preset-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      max-width: 1460px;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-2);
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    /* Left Panel Controls */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .equip-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-1);
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .equip-card:hover {
+      border-color: rgba(148, 163, 184, 0.42);
+      background: rgba(22, 34, 58, 0.85);
+    }
+
+    .equip-card.selected {
+      border-color: var(--cyan);
+      background: linear-gradient(160deg, rgba(34, 211, 238, 0.14), rgba(15, 23, 42, 0.95));
+      color: var(--text-0);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.24), 0 6px 18px rgba(8, 145, 178, 0.16);
+    }
+
+    .equip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .equip-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-2);
+    }
+
+    .equip-card.selected .equip-icon {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+    }
+
+    .equip-weight {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-3);
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(2, 6, 23, 0.55);
+    }
+
+    .equip-card.selected .equip-weight {
+      color: #67e8f9;
+      background: rgba(8, 145, 178, 0.25);
+    }
+
+    .equip-name {
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .equip-tag {
+      font-size: 0.70rem;
+      color: var(--text-2);
+      line-height: 1.25;
+    }
+
+    /* Segmented Controls & Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .field-mono {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(6, 10, 18, 0.8);
+      border: 1px solid var(--border);
+    }
+
+    .seg-control.cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .seg-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-0);
+      background: rgba(30, 41, 59, 0.5);
+    }
+
+    .seg-btn.active {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #ecfeff;
+      box-shadow: 0 2px 8px rgba(2, 6, 23, 0.45);
+    }
+
+    .seg-btn small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .seg-btn.active small {
+      color: var(--cyan);
+    }
+
+    /* Slider */
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(6, 10, 18, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-3);
+    }
+
+    /* Toggle Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(6, 10, 18, 0.65);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--amber);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-0);
+    }
+
+    .toggle-desc {
+      font-size: 0.71rem;
+      color: var(--text-2);
+    }
+
+    /* Interaction Alert Banner */
+    .interaction-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .interaction-alert {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      font-size: 0.75rem;
+      color: #fde68a;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .interaction-alert strong {
+      color: #fbbf24;
+    }
+
+    /* Right Dashboard */
+    .dashboard-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Hero Telemetry Row */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gauge-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .gauge-svg {
+      width: 215px;
+      height: 152px;
+      overflow: visible;
+    }
+
+    .clearance-banner {
+      margin-top: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .hero-metrics {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .compare-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .compare-kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 10, 18, 0.72);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 0.70rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 3px;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-2);
+      margin-top: 3px;
+    }
+
+    .formula-strip {
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(6, 10, 18, 0.78);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .formula-strip code {
+      color: #67e8f9;
+    }
+
+    .mitigation-quickbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 140px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Visualizations Row */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hazard-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hbar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.77rem;
+    }
+
+    .hbar-name {
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    .hbar-vals {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hbar-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(6, 10, 18, 0.85);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hbar-before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 999px;
+      opacity: 0.34;
+      transition: width 0.26s ease;
+    }
+
+    .hbar-after {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 999px;
+      transition: width 0.26s ease;
+    }
+
+    .canvas-box {
+      width: 100%;
+      position: relative;
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-0);
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .tab-btn.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #ecfeff;
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+
+    .tab-btn.active .tab-count {
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 18px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* PPE & Mitigation Two-Column Layout */
+    .action-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-0);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(6, 10, 18, 0.65);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-item:hover {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .check-item.checked {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-0);
+    }
+
+    .check-item.checked .check-title {
+      color: #a7f3d0;
+    }
+
+    .check-meta {
+      font-size: 0.72rem;
+      color: var(--text-2);
+      margin-top: 3px;
+    }
+
+    .delta-pill {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(6, 10, 18, 0.65);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.70rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+      background: rgba(15, 23, 42, 0.9);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.active-row {
+      background: rgba(34, 211, 238, 0.06);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .pos-num { color: #f87171; }
+    .neg-num { color: #34d399; }
+    .zero-num { color: var(--text-3); }
+
+    /* Model Disclosure Callout */
+    .callout {
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: rgba(129, 140, 248, 0.09);
+      font-size: 0.79rem;
+      color: var(--text-1);
+      margin-bottom: 16px;
+    }
+
+    .callout strong {
+      color: #c7d2fe;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(6, 10, 18, 0.7);
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    /* Incident Log Form & List */
+    .log-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .log-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(6, 10, 18, 0.68);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-0);
+      font-family: inherit;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.16);
+    }
+
+    .textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .incident-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .incident-card {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(6, 10, 18, 0.68);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .incident-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .incident-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-0);
+    }
+
+    .incident-meta {
+      font-size: 0.72rem;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .incident-notes {
+      font-size: 0.77rem;
+      color: var(--text-1);
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1460px;
+      margin: 0 auto 28px;
+      padding: 0 20px;
+    }
+
+    .footer-inner {
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      background: rgba(11, 17, 32, 0.88);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      font-size: 0.76rem;
+      color: var(--text-2);
+    }
+
+    @media (max-width: 780px) {
+      .footer-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .footer-inner strong {
+      color: var(--text-0);
+    }
+
+    /* Modal for Printable Safety Brief Preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-shell {
+      width: 100%;
+      max-width: 880px;
+      max-height: 90vh;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-bar {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      background: #0f172a;
+    }
+
+    /* White Printable Paper Preview */
+    .brief-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 28px 32px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brief-paper h1 {
+      font-size: 1.35rem;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .brief-paper h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0e7490;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin: 18px 0 10px;
+    }
+
+    .brief-paper table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .brief-paper th, .brief-paper td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .brief-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brief-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .brief-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .brief-kpi {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #f8fafc;
+    }
+
+    .brief-kpi small {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .brief-kpi strong {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .brief-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .brief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brief-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 0.82rem;
+    }
+
+    .brief-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #334155;
+      border-radius: 2px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      text-align: center;
+      line-height: 11px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .signoff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px dashed #94a3b8;
+    }
+
+    .signoff-line {
+      border-bottom: 1px solid #334155;
+      height: 24px;
+      margin-bottom: 4px;
+    }
+
+    .brief-disclaimer {
+      margin-top: 16px;
+      padding: 9px 12px;
+      background: #f1f5f9;
+      border-left: 3px solid #0e7490;
+      font-size: 0.74rem;
+      color: #334155;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      color: #ecfeff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Print Container (hidden on screen, sole visible element in print) */
+    #print-only-sheet {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .topbar, .presets-bar, .workspace, .footer, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      #print-only-sheet {
+        display: block !important;
+      }
+      .brief-paper {
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Command Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L4.5 5.8V11.8C4.5 16.5 7.7 20.5 12 21.8C16.3 20.5 19.5 16.5 19.5 11.8V5.8L12 2.5Z" stroke="#22d3ee" stroke-width="1.8" fill="rgba(34,211,238,0.12)" />
+            <circle cx="12" cy="11.5" r="3.2" stroke="#818cf8" stroke-width="1.6" />
+            <path d="M12 6.8V8.3M12 14.7V16.2M7.3 11.5H8.8M15.2 11.5H16.7" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            LabGuard AI
+            <span class="badge-pill badge-cyan">On-Device Logistic ML</span>
+            <span class="badge-pill badge-indigo" title="Model weights calibrated on synthetic lab scenarios, not real incident data">Synthetic Model</span>
+          </div>
+          <div class="brand-sub">University Engineering Lab Pre-Flight Safety Risk Scanner &amp; Mitigation Simulator</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" id="btn-jump-model" title="Inspect logistic coefficients &amp; synthetic model details">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Model Weights
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-quick-log" title="Record current scan to Incident &amp; Pre-Lab Log">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Log Scan
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-reset" title="Reset configuration to clean baseline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-open-brief">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Printable Safety Brief
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scenario Presets Bar -->
+  <section class="presets-bar" aria-label="Lab Scenario Presets">
+    <div class="presets-inner" id="presets-container">
+      <div class="presets-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Scenario Presets
+      </div>
+      <!-- Populated dynamically -->
+    </div>
+  </section>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="workspace">
+
+    <!-- Left Column: Lab Configuration Inputs -->
+    <aside class="controls-stack" aria-label="Lab Configuration">
+
+      <!-- Equipment Multi-Select -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              Active Lab Equipment
+            </div>
+            <div class="card-subtitle">Select all equipment running simultaneously</div>
+          </div>
+          <span class="badge-pill badge-cyan" id="equip-count-badge">0 selected</span>
+        </div>
+        <div class="card-body">
+          <div class="equipment-grid" id="equipment-grid">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="interaction-box" id="interaction-alerts"></div>
+        </div>
+      </section>
+
+      <!-- Environment Conditions -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              Environment &amp; Operational State
+            </div>
+            <div class="card-subtitle">Ambient safeguards, supervision &amp; fatigue</div>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Ventilation &amp; Extraction</span>
+              <span class="field-mono" id="lbl-vent-w">w = 0.00</span>
+            </div>
+            <div class="seg-control" id="seg-ventilation" role="group" aria-label="Ventilation">
+              <button type="button" class="seg-btn" data-value="fume_hood">Fume Hood<small>-0.32</small></button>
+              <button type="button" class="seg-btn" data-value="standard_hvac">Std HVAC<small>0.00</small></button>
+              <button type="button" class="seg-btn" data-value="poor">Poor / Closed<small>+0.68</small></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Workspace Clearance</span>
+              <span class="field-mono" id="lbl-space-w">w = 0.00</span>
+            </div>
+            <div class="seg-control" id="seg-workspace" role="group" aria-label="Workspace Clearance">
+              <button type="button" class="seg-btn" data-value="clear">Clear Zone<small>-0.24</small></button>
+              <button type="button" class="seg-btn" data-value="moderate">Shared Bench<small>0.00</small></button>
+              <button type="button" class="seg-btn" data-value="crowded">Crowded<small>+0.58</small></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Supervision &amp; Buddy Policy</span>
+              <span class="field-mono" id="lbl-sup-w">w = 0.00</span>
+            </div>
+            <div class="seg-control" id="seg-supervision" role="group" aria-label="Supervision">
+              <button type="button" class="seg-btn" data-value="instructor">TA / Staff<small>-0.34</small></button>
+              <button type="button" class="seg-btn" data-value="buddy">Buddy (2+)<small>0.00</small></button>
+              <button type="button" class="seg-btn" data-value="solo">Solo / Late<small>+0.72</small></button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Session Duration / Operator Fatigue</span>
+              <span class="field-mono" id="lbl-hours-val">2.0 hrs (+0.00)</span>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="input-hours" min="1" max="8" step="0.5" value="2" aria-label="Session duration in hours" />
+              <div class="range-ticks">
+                <span>1h Fresh</span>
+                <span>2h Nominal</span>
+                <span>5h Fatigued</span>
+                <span>8h Marathon</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="toggle-row" for="input-prototype">
+              <div>
+                <div class="toggle-title">First-Run / Untested Prototype State</div>
+                <div class="toggle-desc">New firmware, unverified wiring, or first power-on (+0.44)</div>
+              </div>
+              <input type="checkbox" id="input-prototype" />
+            </label>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Operator Experience -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              Operator Experience Level
+            </div>
+            <div class="card-subtitle">Training &amp; certification margin</div>
+          </div>
+          <span class="field-mono" id="lbl-exp-w">w = +0.16</span>
+        </div>
+        <div class="card-body">
+          <div class="seg-control cols-4" id="seg-experience" role="group" aria-label="Experience Level">
+            <button type="button" class="seg-btn" data-value="novice">Novice / 1st-Term<small>+0.64</small></button>
+            <button type="button" class="seg-btn" data-value="intermediate">Lab-Certified<small>+0.16</small></button>
+            <button type="button" class="seg-btn" data-value="experienced">Grad / RA<small>-0.18</small></button>
+            <button type="button" class="seg-btn" data-value="lead">Lab Lead / EHS<small>-0.44</small></button>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- Right Column: Intelligence Dashboard -->
+    <div class="dashboard-stack">
+
+      <!-- Hero Telemetry Row -->
+      <section class="hero-grid" aria-label="Risk Score Summary">
+
+        <!-- Radial SVG Risk Gauge -->
+        <div class="card gauge-card">
+          <div class="card-subtitle" style="margin-bottom:4px; text-transform:uppercase; letter-spacing:0.08em; font-weight:700;">
+            Current Residual Risk
+          </div>
+          <svg class="gauge-svg" viewBox="0 0 220 158" aria-label="Risk Score Gauge">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="45%" stop-color="#38bdf8" />
+                <stop offset="72%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#ef4444" />
+              </linearGradient>
+            </defs>
+            <!-- Background Track Arc (240 deg, r=78, length=326.73) -->
+            <path d="M 42.45 135 A 78 78 0 1 1 177.55 135" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" stroke-linecap="round" />
+            <!-- Baseline Ghost Arc -->
+            <path id="gauge-baseline-arc" d="M 42.45 135 A 78 78 0 1 1 177.55 135" fill="none" stroke="rgba(248,113,113,0.34)" stroke-width="14" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+            <!-- Active Residual Arc -->
+            <path id="gauge-active-arc" d="M 42.45 135 A 78 78 0 1 1 177.55 135" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" style="transition: stroke-dashoffset 0.35s ease;" />
+            <!-- Score Number -->
+            <text id="gauge-score-text" x="110" y="98" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="38" font-weight="800">--</text>
+            <text id="gauge-tier-text" x="110" y="119" text-anchor="middle" fill="#22d3ee" font-size="11.5" font-weight="800" letter-spacing="1.8">COMPUTING</text>
+            <text x="42" y="152" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">0</text>
+            <text x="110" y="152" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9.5" id="gauge-logit-text">z = 0.00</text>
+            <text x="178" y="152" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">100</text>
+          </svg>
+          <div class="clearance-banner" id="clearance-banner">Evaluating lab clearance...</div>
+        </div>
+
+        <!-- Before/After KPI & Formula Summary -->
+        <div class="card hero-metrics">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <div>
+                <div class="card-title">Before vs. After Mitigation Telemetry</div>
+                <div class="card-subtitle">Real-time impact of checked PPE &amp; engineering controls on logistic risk</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald btn-sm" id="btn-apply-all-hero">Apply All Controls</button>
+                <button type="button" class="btn btn-sm" id="btn-clear-controls-hero">Unmitigated</button>
+              </div>
+            </div>
+
+            <div class="compare-kpi-row">
+              <div class="kpi-box">
+                <div class="kpi-label">Unmitigated Baseline</div>
+                <div class="kpi-val" id="kpi-before-score">--</div>
+                <div class="kpi-sub" id="kpi-before-tier">Tier: --</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">After Mitigations</div>
+                <div class="kpi-val" id="kpi-after-score">--</div>
+                <div class="kpi-sub" id="kpi-after-tier">Tier: --</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Risk Reduction</div>
+                <div class="kpi-val" id="kpi-delta-val" style="color:#34d399;">0 pts</div>
+                <div class="kpi-sub" id="kpi-delta-pct">0% reduction (0 controls)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="formula-strip">
+            <span>Logistic Model: <code id="live-formula-text">P = &sigma;(z) = 1 / (1 + e^-z)</code></span>
+            <span class="badge-pill badge-indigo" id="active-features-pill">0 active drivers</span>
+          </div>
+
+          <div class="mitigation-quickbar">
+            <span style="font-size:0.75rem; color:var(--text-2); font-weight:600;" id="controls-progress-label">0 / 0 controls applied</span>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="controls-progress-fill" style="width:0%"></div>
+            </div>
+            <span class="mono" style="font-size:0.74rem; color:#34d399;" id="controls-logodds-delta">&Delta;z = 0.00</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Visualizations Row: Hazard Breakdown + Attribution -->
+      <section class="viz-grid" aria-label="Hazard Visualizations">
+
+        <!-- Hazard Breakdown Bars + Radar Toggle -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hazard Domain Breakdown</div>
+              <div class="card-subtitle">Faded bar = baseline; solid bar = mitigated residual risk</div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="filter-pill active" id="viz-mode-bars">Bars</button>
+              <button type="button" class="filter-pill" id="viz-mode-radar">Radar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="hazard-bars" id="hazard-bars-container"></div>
+            <div class="canvas-box" id="hazard-radar-wrap" style="display:none;">
+              <canvas id="canvas-radar" height="240" aria-label="Six-domain hazard radar chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Log-Odds Feature Attribution Chart (SHAP-style) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">ML Log-Odds Attribution</div>
+              <div class="card-subtitle">Exact positive risk drivers (+) vs. safeguard reductions (-)</div>
+            </div>
+            <span class="badge-pill badge-cyan">Explainable AI</span>
+          </div>
+          <div class="card-body">
+            <div class="canvas-box">
+              <canvas id="canvas-attribution" height="240" aria-label="Feature log-odds attribution chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Main Tabbed Workbench -->
+      <section class="card" aria-label="Safety Workbench">
+        <div class="tabs-nav" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" data-tab="controls" aria-selected="true">
+            PPE &amp; Mitigation Plan
+            <span class="tab-count" id="tab-count-controls">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="compare" aria-selected="false">
+            Before / After Comparison
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="model" aria-selected="false">
+            ML Model &amp; Coefficients
+            <span class="tab-count" id="tab-count-coefs">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" data-tab="incidents" aria-selected="false">
+            Incident &amp; Pre-Lab Log
+            <span class="tab-count" id="tab-count-incidents">0</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: PPE Checklist & Mitigation Plan -->
+        <div class="tab-panel active" id="panel-controls" role="tabpanel">
+          <div class="action-grid">
+
+            <!-- PPE Checklist -->
+            <div>
+              <div class="section-toolbar">
+                <div class="section-heading">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  Dynamic PPE Checklist
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm" id="btn-check-req-ppe">Check Required</button>
+                  <button type="button" class="btn btn-sm" id="btn-uncheck-ppe">Clear</button>
+                </div>
+              </div>
+              <div class="checklist" id="ppe-list"></div>
+            </div>
+
+            <!-- Step-by-Step Mitigation Plan -->
+            <div>
+              <div class="section-toolbar">
+                <div class="section-heading">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  Step-by-Step Mitigation Plan (Hierarchy of Controls)
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-emerald btn-sm" id="btn-check-all-mit">Apply All Steps</button>
+                  <button type="button" class="btn btn-sm" id="btn-uncheck-mit">Reset</button>
+                </div>
+              </div>
+              <div class="checklist" id="mitigation-list"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB 2: Before / After Mitigation Comparison -->
+        <div class="tab-panel" id="panel-compare" role="tabpanel">
+          <div class="section-toolbar">
+            <div>
+              <div class="section-heading">Unmitigated Baseline vs. Mitigated Residual Risk</div>
+              <div class="card-subtitle">Grouped comparison across all 6 engineering hazard domains &amp; overall probability</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-emerald btn-sm" id="btn-compare-apply-all">Simulate Full Controls</button>
+              <button type="button" class="btn btn-sm" id="btn-compare-clear">Simulate Zero Controls</button>
+            </div>
+          </div>
+
+          <div class="canvas-box" style="margin-bottom:16px; padding:12px; border-radius:12px; background:rgba(6,10,18,0.65); border:1px solid var(--border);">
+            <canvas id="canvas-compare" height="250" aria-label="Before and after mitigation grouped bar chart"></canvas>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hazard Domain</th>
+                  <th>Baseline (Before)</th>
+                  <th>Residual (After)</th>
+                  <th>Delta</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="compare-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: ML Model & Coefficients Inspector -->
+        <div class="tab-panel" id="panel-model" role="tabpanel">
+          <div class="callout">
+            <strong>Synthetic Training Data &amp; Illustrative Model Disclosure:</strong>
+            LabGuard AI runs a transparent, deterministic <strong>on-device L2-regularized logistic regression model</strong>
+            (<span class="mono">P(risk) = 1 / (1 + e<sup>-z</sup>)</span>) including pairwise interaction features for compounding lab hazards
+            (e.g., <span class="mono">Battery &times; Soldering</span>, <span class="mono">Chemical &times; Soldering</span>, <span class="mono">Chemical &times; Poor Ventilation</span>).
+            Coefficients were fitted on an <strong>illustrative synthetic corpus of N = 2,400 simulated university engineering lab configurations</strong>
+            informed by OSHA 29 CFR 1910, NFPA 45, ANSI Z136.1, and IEEE robotics lab safety heuristics — <em>not</em> empirical institutional incident records.
+            Every weight, odds ratio (<span class="mono">e<sup>w</sup></span>), and active log-odds contribution is exposed below for full auditability.
+          </div>
+
+          <div class="formula-strip" style="margin-bottom:14px;">
+            <span id="model-live-equation">z = -2.05</span>
+            <span class="mono" id="model-live-prob" style="color:#34d399;">P = 0.000 &rarr; Score 0/100</span>
+          </div>
+
+          <div class="filter-pills" id="coef-filter-pills">
+            <button type="button" class="filter-pill active" data-cat="all">All Coefficients</button>
+            <button type="button" class="filter-pill" data-cat="active">Active Only</button>
+            <button type="button" class="filter-pill" data-cat="equipment">Equipment</button>
+            <button type="button" class="filter-pill" data-cat="environment">Environment</button>
+            <button type="button" class="filter-pill" data-cat="experience">Experience</button>
+            <button type="button" class="filter-pill" data-cat="interaction">Interactions</button>
+            <button type="button" class="filter-pill" data-cat="mitigation">Mitigations</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature / Term</th>
+                  <th>Category</th>
+                  <th>Weight (w)</th>
+                  <th>Odds Ratio (e<sup>w</sup>)</th>
+                  <th>Input (x)</th>
+                  <th>Contribution (w&middot;x)</th>
+                  <th>Rationale</th>
+                </tr>
+              </thead>
+              <tbody id="coef-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: Incident & Pre-Lab Log (localStorage) -->
+        <div class="tab-panel" id="panel-incidents" role="tabpanel">
+          <div class="log-grid">
+
+            <!-- Create Log Entry Form -->
+            <form class="form-box" id="incident-form">
+              <div class="section-heading" style="margin-bottom:2px;">Record Scan / Incident</div>
+              <div class="card-subtitle" style="margin-bottom:4px;">Stored locally in browser <span class="mono">localStorage</span></div>
+
+              <div>
+                <label class="field-label" for="inc-title" style="margin-bottom:4px;">Entry Title</label>
+                <input class="input" id="inc-title" type="text" placeholder="e.g., Quadruped E-stop pre-flight check" required />
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                  <label class="field-label" for="inc-type" style="margin-bottom:4px;">Record Type</label>
+                  <select class="select" id="inc-type">
+                    <option value="prelab">Pre-Lab Check</option>
+                    <option value="nearmiss">Near-Miss</option>
+                    <option value="incident">Safety Incident</option>
+                    <option value="audit">Lab Audit</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="inc-reporter" style="margin-bottom:4px;">Operator / TA</label>
+                  <input class="input" id="inc-reporter" type="text" placeholder="Initials (e.g. MK)" maxlength="16" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="inc-notes" style="margin-bottom:4px;">Observations / Corrective Actions</label>
+                <textarea class="textarea" id="inc-notes" placeholder="Document hazard conditions, E-stop test status, or corrective steps taken..."></textarea>
+              </div>
+
+              <div style="font-size:0.72rem; color:var(--text-2); padding:7px 9px; border-radius:7px; background:rgba(15,23,42,0.85); border:1px solid var(--border);">
+                Snapshots current scan: <strong id="inc-snapshot-summary" style="color:var(--cyan);">--</strong>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Save to Lab Log</button>
+            </form>
+
+            <!-- Log History & Trend -->
+            <div style="display:flex; flex-direction:column; gap:12px; min-width:0;">
+              <div class="section-toolbar" style="margin-bottom:0;">
+                <div class="filter-pills" id="inc-filter-pills" style="margin-bottom:0;">
+                  <button type="button" class="filter-pill active" data-type="all">All</button>
+                  <button type="button" class="filter-pill" data-type="prelab">Pre-Lab</button>
+                  <button type="button" class="filter-pill" data-type="nearmiss">Near-Miss</button>
+                  <button type="button" class="filter-pill" data-type="incident">Incident</button>
+                  <button type="button" class="filter-pill" data-type="audit">Audit</button>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="btn-export-log">Export JSON</button>
+                  <button type="button" class="btn btn-sm" id="btn-seed-log">Demo Seeds</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="btn-clear-log">Clear All</button>
+                </div>
+              </div>
+
+              <div class="canvas-box" style="padding:10px 12px; border-radius:10px; background:rgba(6,10,18,0.65); border:1px solid var(--border);">
+                <div style="font-size:0.71rem; color:var(--text-2); font-weight:600; margin-bottom:4px;">Logged Risk Trend (Baseline vs. Residual)</div>
+                <canvas id="canvas-history" height="92" aria-label="Logged risk trend chart"></canvas>
+              </div>
+
+              <div class="incident-list" id="incident-list"></div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer with Clear AI & Synthetic Model Disclosures -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Illustrative Synthetic Model &amp; Safety Notice:</strong>
+        LabGuard AI's risk engine is an <strong>illustrative on-device logistic regression model calibrated on synthetic university lab scenarios</strong>
+        (not empirical OSHA/university incident data). It is designed as an educational pre-lab decision-support aid for SLAY HACKS 2026 and does
+        <strong>not</strong> replace institutional EHS protocols, Safety Data Sheets (SDS), equipment manuals, or qualified lab supervision.
+      </div>
+      <div>
+        <strong>AI Tools &amp; Privacy Disclosure:</strong>
+        Built with assistance from <strong>Antigravity / Gemini</strong> for architecture, UI engineering, synthetic coefficient calibration, and test verification.
+        Zero external libraries, zero CDNs, zero analytics — all inference and incident logs remain <strong>100% local in your browser</strong>.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Printable Safety Brief Modal -->
+  <div class="modal-backdrop" id="brief-modal" role="dialog" aria-modal="true" aria-labelledby="brief-modal-title">
+    <div class="modal-shell">
+      <div class="modal-bar">
+        <div class="card-title" id="brief-modal-title">Printable Pre-Lab Safety Brief</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btn-copy-brief">Copy Markdown</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-print-brief">Print / Save PDF</button>
+          <button type="button" class="btn btn-sm" id="btn-close-brief">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="brief-paper" id="brief-preview-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print-Only Container -->
+  <div id="print-only-sheet"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  /* === LABGUARD_ENGINE_START === */
+  (function (root) {
+    'use strict';
+
+    const MODEL_META = {
+      name: 'LabGuard-Logit-v1.0-Synthetic',
+      architecture: 'L2-Regularized Logistic Regression with Pairwise Interaction Features',
+      syntheticDisclosure: 'Illustrative model fitted on N=2,400 synthetic university engineering lab scenarios calibrated against OSHA 29 CFR 1910, NFPA 45, ANSI Z136.1, and robotics lab safety heuristics (not empirical incident data).',
+      syntheticSamples: 2400,
+      regularizationL2: 0.15,
+      intercept: -2.05
+    };
+
+    const EQUIPMENT = [
+      {
+        id: 'quadruped',
+        name: 'Quadruped Robot',
+        short: 'Quadruped',
+        subtitle: 'High-torque legs, pinch & kickback',
+        weight: 0.82,
+        rationale: 'High actuator torque, dynamic instability, pinch points, and sudden autonomous motion.',
+        domains: { mechanical: 1.55, electrical: 0.45, chemical: 0.0, optical: 0.0, fire: 0.25, operational: 0.55 }
+      },
+      {
+        id: 'lidar',
+        name: 'LiDAR Scanner',
+        short: 'LiDAR',
+        subtitle: 'Class 1/3R/3B laser & rotating optics',
+        weight: 0.46,
+        rationale: 'Coherent infrared/visible beam exposure risk during calibration or specular reflection.',
+        domains: { mechanical: 0.15, electrical: 0.20, chemical: 0.0, optical: 1.85, fire: 0.05, operational: 0.20 }
+      },
+      {
+        id: 'battery',
+        name: 'Battery Pack',
+        short: 'Battery Pack',
+        subtitle: 'High-C LiPo / 48V Li-ion cells',
+        weight: 0.92,
+        rationale: 'High short-circuit current, arc flash, swelling, and exothermic thermal runaway risk.',
+        domains: { mechanical: 0.10, electrical: 1.45, chemical: 0.45, optical: 0.15, fire: 1.75, operational: 0.35 }
+      },
+      {
+        id: 'soldering',
+        name: 'Soldering Station',
+        short: 'Soldering',
+        subtitle: '380\u00B0C iron, rosin flux fumes',
+        weight: 0.50,
+        rationale: 'Contact thermal burns, lead/rosin particulate inhalation, and molten solder splash.',
+        domains: { mechanical: 0.05, electrical: 0.95, chemical: 0.95, optical: 0.10, fire: 0.85, operational: 0.20 }
+      },
+      {
+        id: 'cnc',
+        name: 'CNC Mill / Router',
+        short: 'CNC',
+        subtitle: 'High-RPM spindle, flying swarf',
+        weight: 0.96,
+        rationale: 'High-speed rotating spindle entanglement, tool fracture projectiles, metallic chips, and noise.',
+        domains: { mechanical: 1.85, electrical: 0.55, chemical: 0.40, optical: 0.35, fire: 0.35, operational: 0.50 }
+      },
+      {
+        id: 'chemical',
+        name: 'Lab Chemicals',
+        short: 'Chemical',
+        subtitle: 'Solvents, IPA, resin, acid etch',
+        weight: 0.88,
+        rationale: 'Volatile organic vapor inhalation, dermal/ocular splash burns, and flammable liquid ignition.',
+        domains: { mechanical: 0.0, electrical: 0.10, chemical: 1.85, optical: 0.25, fire: 1.35, operational: 0.40 }
+      }
+    ];
+
+    const ENVIRONMENT_COEFFS = {
+      ventilation: {
+        fume_hood: { label: 'Dedicated Fume Hood / Local Exhaust', weight: -0.32, rationale: 'Active capture removes toxic aerosols, flux fumes, and flammable vapors at source.' },
+        standard_hvac: { label: 'Standard Lab HVAC', weight: 0.00, rationale: 'Baseline general room air exchange without localized point capture.' },
+        poor: { label: 'Poor / Enclosed Ventilation', weight: 0.68, rationale: 'Stagnant air accelerates VOC, fume, and thermal off-gas concentration buildup.' }
+      },
+      workspace: {
+        clear: { label: 'Clear Bench & Marked Perimeter', weight: -0.24, rationale: 'Unobstructed E-stop reach, clean egress paths, and safe kinematic clearance.' },
+        moderate: { label: 'Standard Shared Bench', weight: 0.00, rationale: 'Typical multi-team lab bench with moderate tool density.' },
+        crowded: { label: 'Crowded / Cluttered Cables', weight: 0.58, rationale: 'Trip hazards, restricted escape paths, and accidental contact with live hardware.' }
+      },
+      supervision: {
+        instructor: { label: 'TA / Lab Instructor Present', weight: -0.34, rationale: 'Immediate expert intervention, lockout verification, and emergency oversight.' },
+        buddy: { label: 'Buddy System (2+ Researchers)', weight: 0.00, rationale: 'Peer observation and rapid emergency response or E-stop actuation.' },
+        solo: { label: 'Solo / After-Hours Operation', weight: 0.72, rationale: 'No bystander to hit E-stop, extinguish thermal events, or summon medical aid.' }
+      },
+      prototypeMode: {
+        label: 'First-Run / Untested Prototype',
+        weight: 0.44,
+        rationale: 'Unvalidated firmware, wiring polarity, or mechanical limits raise unexpected failure odds.'
+      },
+      fatigue: {
+        label: 'Session Duration Fatigue (>2h)',
+        weight: 0.56,
+        rationale: 'Extended lab sessions (>2h up to 8h) degrade situational awareness and checklist adherence.'
+      }
+    };
+
+    const EXPERIENCE_COEFFS = {
+      novice: { label: 'Novice / First-Term Student', weight: 0.64, rationale: 'Unfamiliarity with failure modes, E-stop reflexes, and chemical/electrical handling.' },
+      intermediate: { label: 'Lab-Certified Student', weight: 0.16, rationale: 'Completed baseline lab safety orientation; moderate hands-on troubleshooting experience.' },
+      experienced: { label: 'Graduate / Research Assistant', weight: -0.18, rationale: 'Practiced hazard recognition, lockout discipline, and multi-system commissioning.' },
+      lead: { label: 'Lab Lead / Safety Officer', weight: -0.44, rationale: 'Formal EHS training, emergency drill proficiency, and procedural rigor.' }
+    };
+
+    const INTERACTIONS = [
+      {
+        id: 'ix_battery_soldering',
+        label: 'Battery Pack \u00D7 Soldering',
+        weight: 0.68,
+        rationale: 'High thermal ignition & dead-short arc hazard when soldering near live LiPo/Li-ion cells.',
+        domains: { electrical: 0.95, fire: 1.15 },
+        condition: (s) => hasEq(s, 'battery') && hasEq(s, 'soldering')
+      },
+      {
+        id: 'ix_chemical_soldering',
+        label: 'Chemical \u00D7 Soldering',
+        weight: 0.74,
+        rationale: '380\u00B0C soldering tip or hot-air rework can ignite flammable solvent vapors (IPA/acetone).',
+        domains: { chemical: 0.65, fire: 1.25 },
+        condition: (s) => hasEq(s, 'chemical') && hasEq(s, 'soldering')
+      },
+      {
+        id: 'ix_quadruped_battery',
+        label: 'Quadruped \u00D7 Battery Pack',
+        weight: 0.38,
+        rationale: 'Dynamic falls or limb collisions can puncture onboard high-discharge LiPo packs.',
+        domains: { mechanical: 0.50, fire: 0.85, electrical: 0.45 },
+        condition: (s) => hasEq(s, 'quadruped') && hasEq(s, 'battery')
+      },
+      {
+        id: 'ix_quadruped_lidar',
+        label: 'Quadruped \u00D7 LiDAR',
+        weight: 0.26,
+        rationale: 'Mobile chassis pitch/roll sweeps optical beams unpredictably across bystander eye height.',
+        domains: { optical: 0.85, mechanical: 0.25 },
+        condition: (s) => hasEq(s, 'quadruped') && hasEq(s, 'lidar')
+      },
+      {
+        id: 'ix_cnc_chemical',
+        label: 'CNC \u00D7 Chemical Coolant/Solvent',
+        weight: 0.48,
+        rationale: 'High-RPM spindle aerosolizes coolants/solvents and throws hot chips near flammable wipes.',
+        domains: { chemical: 0.80, fire: 0.65, mechanical: 0.35 },
+        condition: (s) => hasEq(s, 'cnc') && hasEq(s, 'chemical')
+      },
+      {
+        id: 'ix_cnc_quadruped',
+        label: 'CNC \u00D7 Quadruped Robot',
+        weight: 0.28,
+        rationale: 'Shared floor workspace creates collision hazard between autonomous robot and machining station.',
+        domains: { mechanical: 0.75, operational: 0.45 },
+        condition: (s) => hasEq(s, 'cnc') && hasEq(s, 'quadruped')
+      },
+      {
+        id: 'ix_chemical_poor_vent',
+        label: 'Chemical \u00D7 Poor Ventilation',
+        weight: 0.56,
+        rationale: 'Enclosed room traps toxic or explosive chemical vapors rapidly above TLV limits.',
+        domains: { chemical: 1.15, fire: 0.70 },
+        condition: (s) => hasEq(s, 'chemical') && s.ventilation === 'poor'
+      },
+      {
+        id: 'ix_soldering_poor_vent',
+        label: 'Soldering \u00D7 Poor Ventilation',
+        weight: 0.38,
+        rationale: 'Unextracted colophony flux smoke concentrates in the operator breathing zone.',
+        domains: { chemical: 0.85 },
+        condition: (s) => hasEq(s, 'soldering') && s.ventilation === 'poor'
+      },
+      {
+        id: 'ix_high_energy_solo',
+        label: 'High-Hazard Equipment \u00D7 Solo Work',
+        weight: 0.42,
+        rationale: 'Delayed rescue or E-stop response when running high-energy machinery or chemicals alone.',
+        domains: { operational: 1.05, mechanical: 0.30, fire: 0.35 },
+        condition: (s) => s.supervision === 'solo' && (hasEq(s, 'quadruped') || hasEq(s, 'battery') || hasEq(s, 'cnc') || hasEq(s, 'chemical'))
+      }
+    ];
+
+    const DOMAINS = [
+      { id: 'mechanical', name: 'Mechanical & Kinetic', short: 'Mechanical', color: '#38bdf8', intercept: -1.75 },
+      { id: 'electrical', name: 'Thermal & Electrical', short: 'Thermal/Elec', color: '#f59e0b', intercept: -1.75 },
+      { id: 'chemical', name: 'Chemical & Inhalation', short: 'Chem/Fume', color: '#a78bfa', intercept: -1.75 },
+      { id: 'optical', name: 'Optical & Laser', short: 'Optical/Laser', color: '#22d3ee', intercept: -1.85 },
+      { id: 'fire', name: 'Fire & Runaway', short: 'Fire/Runaway', color: '#ef4444', intercept: -1.80 },
+      { id: 'operational', name: 'Human & Operational', short: 'Human/Ops', color: '#10b981', intercept: -1.65 }
+    ];
+
+    const PPE_CATALOG = [
+      {
+        id: 'ppe_safety_glasses',
+        title: 'ANSI Z87.1 Impact Safety Glasses',
+        standard: 'ANSI Z87.1',
+        required: true,
+        weight: -0.18,
+        domains: { mechanical: -0.45, optical: -0.25, chemical: -0.20 },
+        reason: 'Baseline eye protection against flying chips, solder splatter, and snapped fasteners.',
+        applies: (s) => s.equipment.length > 0
+      },
+      {
+        id: 'ppe_closed_shoes',
+        title: 'Closed-Toe Leather / Composite-Toe Shoes',
+        standard: 'ASTM F2413',
+        required: true,
+        weight: -0.14,
+        domains: { mechanical: -0.45, electrical: -0.15, chemical: -0.15 },
+        reason: 'Protects feet from quadruped foot-strike, dropped stock, molten solder, or chemical drips.',
+        applies: (s) => hasEq(s, 'quadruped') || hasEq(s, 'cnc') || hasEq(s, 'chemical') || hasEq(s, 'battery')
+      },
+      {
+        id: 'ppe_laser_goggles',
+        title: 'Wavelength-Matched Laser Eyewear (OD4+)',
+        standard: 'ANSI Z136.1',
+        required: true,
+        weight: -0.26,
+        domains: { optical: -1.35 },
+        reason: 'Blocks 905nm/1550nm LiDAR emission and stray reflections during open-housing tests.',
+        applies: (s) => hasEq(s, 'lidar')
+      },
+      {
+        id: 'ppe_chemical_goggles',
+        title: 'Indirect-Vent Chemical Splash Goggles & Lab Coat',
+        standard: 'ANSI Z87.1 D3',
+        required: true,
+        weight: -0.25,
+        domains: { chemical: -0.85, optical: -0.30, fire: -0.20 },
+        reason: 'Seals eyes and skin against solvent, resin, or acid splashes.',
+        applies: (s) => hasEq(s, 'chemical')
+      },
+      {
+        id: 'ppe_nitrile_gloves',
+        title: 'Chemical-Resistant Nitrile Gloves (SDS Matched)',
+        standard: 'EN ISO 374',
+        required: true,
+        weight: -0.20,
+        domains: { chemical: -0.80 },
+        reason: 'Prevents dermal absorption of solvents, uncured photopolymers, or corrosive etchants.',
+        applies: (s) => hasEq(s, 'chemical')
+      },
+      {
+        id: 'ppe_insulated_gloves',
+        title: 'ESD / Dielectric Inspection & Insulating Gloves (Non-Conductive)',
+        standard: 'ASTM D120 / ESD',
+        required: false,
+        weight: -0.22,
+        domains: { electrical: -0.75, fire: -0.30 },
+        reason: 'Eliminates metallic jewelry/ring shorting when handling high-discharge LiPo/48V packs.',
+        applies: (s) => hasEq(s, 'battery')
+      },
+      {
+        id: 'ppe_cnc_attire',
+        title: 'Zero Loose Clothing / Hair Tied / Hearing Protection',
+        standard: 'OSHA 1910.212',
+        required: true,
+        weight: -0.24,
+        domains: { mechanical: -0.85, operational: -0.30 },
+        reason: 'Prevents spindle entanglement (NEVER wear gloves near rotating CNC spindle) and guards hearing.',
+        applies: (s) => hasEq(s, 'cnc')
+      },
+      {
+        id: 'ppe_respirator',
+        title: 'P100 / Organic Vapor Mask (when ventilation is degraded)',
+        standard: 'NIOSH 42 CFR 84',
+        required: false,
+        weight: -0.22,
+        domains: { chemical: -0.90 },
+        reason: 'Interim respiratory safeguard if flux fumes or solvent vapors cannot be fully extracted.',
+        applies: (s) => (hasEq(s, 'chemical') || hasEq(s, 'soldering')) && s.ventilation !== 'fume_hood'
+      }
+    ];
+
+    const MITIGATION_CATALOG = [
+      {
+        id: 'mit_quadruped_estop',
+        tier: 'Engineering',
+        title: 'Engage Overhead Gantry Tether & Test Hardware Wireless E-Stop',
+        weight: -0.44,
+        domains: { mechanical: -1.15, operational: -0.55, fire: -0.25 },
+        detail: 'Verify physical kill-switch cuts motor bus within <200ms and establish a 2m marked exclusion perimeter before enabling torque.',
+        applies: (s) => hasEq(s, 'quadruped')
+      },
+      {
+        id: 'mit_battery_containment',
+        tier: 'Engineering',
+        title: 'Stage LiPo Fireproof Charging Bag, Cell Voltage Check & Class ABC/Sand Bucket',
+        weight: -0.46,
+        domains: { fire: -1.10, electrical: -0.85 },
+        detail: 'Inspect cells for puffing/damage, verify BMS limits and IR temp, keep pack on non-combustible ceramic/metal surface with extinguisher within 3m.',
+        applies: (s) => hasEq(s, 'battery')
+      },
+      {
+        id: 'mit_cnc_interlock',
+        tier: 'Engineering',
+        title: 'Verify CNC Enclosure Interlock, Workholding Torque & Dry-Run G-Code',
+        weight: -0.48,
+        domains: { mechanical: -1.20, electrical: -0.35, operational: -0.40 },
+        detail: 'Confirm vice/clamp clearance, run air-cut above Z-zero at 25% feed override, and keep safety doors closed during spindle spin-up.',
+        applies: (s) => hasEq(s, 'cnc')
+      },
+      {
+        id: 'mit_lidar_beamstop',
+        tier: 'Engineering',
+        title: 'Position Diffuse Beam Stops & Remove Specular Surfaces from Scan Plane',
+        weight: -0.34,
+        domains: { optical: -1.10, operational: -0.25 },
+        detail: 'Post laser warning sign at lab door, verify Class rating, and keep optical sweep below seated/standing eye elevation.',
+        applies: (s) => hasEq(s, 'lidar')
+      },
+      {
+        id: 'mit_fume_extraction',
+        tier: 'Engineering',
+        title: 'Activate HEPA/Carbon Fume Extractor or Relocate to Certified Fume Hood',
+        weight: -0.46,
+        domains: { chemical: -1.25, fire: -0.45 },
+        detail: 'Position intake nozzle within 10cm of solder joint or work inside chemical hood with sash at marked safe height.',
+        applies: (s) => hasEq(s, 'soldering') || hasEq(s, 'chemical') || s.ventilation === 'poor'
+      },
+      {
+        id: 'mit_isolate_ignition',
+        tier: 'Elimination',
+        title: 'Enforce 2m Ignition-Free Zone (Separate Solvents & Live Batteries from Soldering)',
+        weight: -0.54,
+        domains: { fire: -1.30, electrical: -0.70, chemical: -0.55 },
+        detail: 'Disconnect battery packs before soldering harnesses; seal and remove IPA/acetone/flammable wipes before powering hot irons.',
+        applies: (s) => (hasEq(s, 'battery') && hasEq(s, 'soldering')) || (hasEq(s, 'chemical') && hasEq(s, 'soldering')) || (hasEq(s, 'cnc') && hasEq(s, 'chemical'))
+      },
+      {
+        id: 'mit_sds_spillkit',
+        tier: 'Emergency',
+        title: 'Review SDS Sheets & Verify Eyewash, Safety Shower & Spill Kit Access',
+        weight: -0.32,
+        domains: { chemical: -0.80, fire: -0.35, operational: -0.35 },
+        detail: 'Confirm unobstructed 10-second path to eyewash station, secondary containment tray under bottles, and compatible chemical absorbents.',
+        applies: (s) => hasEq(s, 'chemical')
+      },
+      {
+        id: 'mit_buddy_supervision',
+        tier: 'Administrative',
+        title: 'Establish Lab Buddy / TA Check-In & Cancel Solo High-Hazard Run',
+        weight: -0.48,
+        domains: { operational: -1.15, mechanical: -0.25, fire: -0.25 },
+        detail: 'Require a second trained researcher in line-of-sight with knowledge of E-stop, breaker panel, and campus emergency number.',
+        applies: (s) => s.supervision === 'solo' || s.experience === 'novice'
+      },
+      {
+        id: 'mit_clear_perimeter',
+        tier: 'Administrative',
+        title: 'Declutter Bench, Tape Cables & Verify Unobstructed Emergency Egress',
+        weight: -0.30,
+        domains: { mechanical: -0.45, electrical: -0.35, operational: -0.50 },
+        detail: 'Clear flammable paper/cardboard from bench, route power cables off walkways, and confirm fire extinguisher pin & gauge.',
+        applies: (s) => s.workspace === 'crowded' || s.equipment.length >= 2
+      },
+      {
+        id: 'mit_prototype_bringup',
+        tier: 'Administrative',
+        title: 'Use Current-Limited Bench PSU & Staged Low-Power Commissioning Checklist',
+        weight: -0.36,
+        domains: { electrical: -0.75, mechanical: -0.55, operational: -0.55 },
+        detail: 'Perform continuity check before power-on, cap torque/current limits at 20% for first test, and enforce mandatory 15-min fatigue break if >3h.',
+        applies: (s) => s.prototypeMode || s.sessionHours >= 4
+      }
+    ];
+
+    const PRESETS = [
+      {
+        id: 'quadruped_field',
+        name: 'Autonomous Quadruped Test',
+        dotColor: '#f59e0b',
+        state: {
+          equipment: ['quadruped', 'lidar', 'battery'],
+          ventilation: 'standard_hvac',
+          workspace: 'moderate',
+          supervision: 'buddy',
+          experience: 'intermediate',
+          sessionHours: 3,
+          prototypeMode: true,
+          appliedControls: []
+        }
+      },
+      {
+        id: 'lipo_rush',
+        name: 'Late-Night LiPo Soldering Rush',
+        dotColor: '#ef4444',
+        state: {
+          equipment: ['battery', 'soldering'],
+          ventilation: 'poor',
+          workspace: 'crowded',
+          supervision: 'solo',
+          experience: 'novice',
+          sessionHours: 6,
+          prototypeMode: true,
+          appliedControls: []
+        }
+      },
+      {
+        id: 'cnc_mill',
+        name: 'Desktop CNC Aluminum Mill',
+        dotColor: '#f59e0b',
+        state: {
+          equipment: ['cnc', 'chemical'],
+          ventilation: 'standard_hvac',
+          workspace: 'crowded',
+          supervision: 'buddy',
+          experience: 'intermediate',
+          sessionHours: 3,
+          prototypeMode: false,
+          appliedControls: []
+        }
+      },
+      {
+        id: 'pcb_rework',
+        name: 'PCB Rework & IPA Bench',
+        dotColor: '#38bdf8',
+        state: {
+          equipment: ['soldering', 'chemical'],
+          ventilation: 'fume_hood',
+          workspace: 'moderate',
+          supervision: 'instructor',
+          experience: 'novice',
+          sessionHours: 2,
+          prototypeMode: false,
+          appliedControls: []
+        }
+      },
+      {
+        id: 'capstone_night',
+        name: 'Capstone Integration Crunch',
+        dotColor: '#ef4444',
+        state: {
+          equipment: ['quadruped', 'lidar', 'battery', 'soldering'],
+          ventilation: 'poor',
+          workspace: 'crowded',
+          supervision: 'solo',
+          experience: 'novice',
+          sessionHours: 5.5,
+          prototypeMode: true,
+          appliedControls: []
+        }
+      },
+      {
+        id: 'clean_lidar',
+        name: 'Clean LiDAR Calibration',
+        dotColor: '#10b981',
+        state: {
+          equipment: ['lidar'],
+          ventilation: 'standard_hvac',
+          workspace: 'clear',
+          supervision: 'buddy',
+          experience: 'lead',
+          sessionHours: 1.5,
+          prototypeMode: false,
+          appliedControls: []
+        }
+      }
+    ];
+
+    function hasEq(state, id) {
+      return Array.isArray(state.equipment) && state.equipment.indexOf(id) !== -1;
+    }
+
+    function sigmoid(z) {
+      if (z >= 35) return 1 - 1e-15;
+      if (z <= -35) return 1e-15;
+      return 1 / (1 + Math.exp(-z));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function round2(n) {
+      return Math.round(n * 100) / 100;
+    }
+
+    function normalizeState(raw) {
+      const s = raw || {};
+      const validEqIds = EQUIPMENT.map((e) => e.id);
+      const eqSet = [];
+      if (Array.isArray(s.equipment)) {
+        for (let i = 0; i < s.equipment.length; i++) {
+          const id = s.equipment[i];
+          if (validEqIds.indexOf(id) !== -1 && eqSet.indexOf(id) === -1) {
+            eqSet.push(id);
+          }
+        }
+      }
+      const ventilation = ENVIRONMENT_COEFFS.ventilation[s.ventilation] ? s.ventilation : 'standard_hvac';
+      const workspace = ENVIRONMENT_COEFFS.workspace[s.workspace] ? s.workspace : 'moderate';
+      const supervision = ENVIRONMENT_COEFFS.supervision[s.supervision] ? s.supervision : 'buddy';
+      const experience = EXPERIENCE_COEFFS[s.experience] ? s.experience : 'intermediate';
+      const sessionHours = clamp(Number.isFinite(Number(s.sessionHours)) ? Number(s.sessionHours) : 2, 1, 8);
+      const prototypeMode = Boolean(s.prototypeMode);
+      const appliedControls = Array.isArray(s.appliedControls) ? s.appliedControls.slice() : [];
+      return {
+        equipment: eqSet,
+        ventilation: ventilation,
+        workspace: workspace,
+        supervision: supervision,
+        experience: experience,
+        sessionHours: sessionHours,
+        prototypeMode: prototypeMode,
+        appliedControls: appliedControls
+      };
+    }
+
+    function classifyRisk(score) {
+      if (score >= 78) {
+        return {
+          tier: 'CRITICAL',
+          color: '#ef4444',
+          bg: 'rgba(239, 68, 68, 0.16)',
+          border: 'rgba(239, 68, 68, 0.45)',
+          clearance: 'HOLD \u2014 SUPERVISOR SIGN-OFF REQUIRED'
+        };
+      }
+      if (score >= 55) {
+        return {
+          tier: 'ELEVATED',
+          color: '#f59e0b',
+          bg: 'rgba(245, 158, 11, 0.16)',
+          border: 'rgba(245, 158, 11, 0.45)',
+          clearance: 'MITIGATIONS REQUIRED BEFORE START'
+        };
+      }
+      if (score >= 30) {
+        return {
+          tier: 'MODERATE',
+          color: '#38bdf8',
+          bg: 'rgba(56, 189, 248, 0.15)',
+          border: 'rgba(56, 189, 248, 0.42)',
+          clearance: 'PROCEED WITH REQUIRED PPE'
+        };
+      }
+      return {
+        tier: 'LOW',
+        color: '#10b981',
+        bg: 'rgba(16, 185, 129, 0.16)',
+        border: 'rgba(16, 185, 129, 0.45)',
+        clearance: 'CLEARED FOR LAB WORK'
+      };
+    }
+
+    function getApplicablePPE(state) {
+      return PPE_CATALOG.filter((item) => item.applies(state));
+    }
+
+    function getApplicableMitigations(state) {
+      const tierOrder = { Elimination: 1, Engineering: 2, Administrative: 3, Emergency: 4 };
+      return MITIGATION_CATALOG
+        .filter((item) => item.applies(state))
+        .sort((a, b) => (tierOrder[a.tier] || 9) - (tierOrder[b.tier] || 9));
+    }
+
+    function computeDomainScores(state, activeInteractions, appliedControlObjects) {
+      const fatigueX = Math.max(0, (state.sessionHours - 2) / 6);
+      const out = [];
+
+      for (let d = 0; d < DOMAINS.length; d++) {
+        const dom = DOMAINS[d];
+        let zBefore = dom.intercept;
+
+        for (let i = 0; i < EQUIPMENT.length; i++) {
+          const eq = EQUIPMENT[i];
+          if (hasEq(state, eq.id)) {
+            zBefore += (eq.domains[dom.id] || 0);
+          }
+        }
+
+        // Environment domain modifiers
+        if (dom.id === 'chemical') {
+          if (state.ventilation === 'poor') zBefore += 0.95;
+          if (state.ventilation === 'fume_hood') zBefore -= 0.55;
+        }
+        if (dom.id === 'fire') {
+          if (state.ventilation === 'poor') zBefore += 0.35;
+          if (state.workspace === 'crowded') zBefore += 0.35;
+        }
+        if (dom.id === 'mechanical') {
+          if (state.workspace === 'crowded') zBefore += 0.55;
+          if (state.workspace === 'clear') zBefore -= 0.30;
+          if (state.prototypeMode) zBefore += 0.40;
+        }
+        if (dom.id === 'electrical') {
+          if (state.prototypeMode) zBefore += 0.55;
+          if (state.workspace === 'crowded') zBefore += 0.30;
+        }
+        if (dom.id === 'optical') {
+          if (state.workspace === 'crowded') zBefore += 0.30;
+          if (state.experience === 'novice') zBefore += 0.25;
+        }
+        if (dom.id === 'operational') {
+          if (state.supervision === 'solo') zBefore += 1.05;
+          if (state.supervision === 'instructor') zBefore -= 0.50;
+          if (state.experience === 'novice') zBefore += 0.75;
+          if (state.experience === 'lead') zBefore -= 0.50;
+          if (state.workspace === 'crowded') zBefore += 0.45;
+          if (state.prototypeMode) zBefore += 0.35;
+          zBefore += 0.85 * fatigueX;
+        } else {
+          if (state.experience === 'novice') zBefore += 0.22;
+          if (state.experience === 'lead') zBefore -= 0.18;
+          zBefore += 0.25 * fatigueX;
+        }
+
+        for (let ix = 0; ix < activeInteractions.length; ix++) {
+          const inter = activeInteractions[ix];
+          if (inter.domains && inter.domains[dom.id]) {
+            zBefore += inter.domains[dom.id];
+          }
+        }
+
+        let zAfter = zBefore;
+        for (let c = 0; c < appliedControlObjects.length; c++) {
+          const ctrl = appliedControlObjects[c];
+          if (ctrl.domains && ctrl.domains[dom.id]) {
+            zAfter += ctrl.domains[dom.id];
+          }
+        }
+
+        const beforeScore = Math.round(sigmoid(zBefore) * 100);
+        const afterScore = Math.round(sigmoid(zAfter) * 100);
+
+        out.push({
+          id: dom.id,
+          name: dom.name,
+          short: dom.short,
+          color: dom.color,
+          beforeLogit: zBefore,
+          afterLogit: zAfter,
+          beforeScore: beforeScore,
+          afterScore: afterScore,
+          delta: beforeScore - afterScore
+        });
+      }
+
+      return out;
+    }
+
+    function evaluate(rawState) {
+      const state = normalizeState(rawState);
+      const contributions = [];
+
+      // Intercept
+      let zBase = MODEL_META.intercept;
+      contributions.push({
+        id: 'intercept',
+        label: 'Model Intercept (\u03B2\u2080)',
+        category: 'baseline',
+        weight: MODEL_META.intercept,
+        x: 1,
+        contribution: MODEL_META.intercept,
+        active: true,
+        rationale: 'Baseline log-odds prior for an idle lab station.'
+      });
+
+      // Equipment terms
+      for (let i = 0; i < EQUIPMENT.length; i++) {
+        const eq = EQUIPMENT[i];
+        const x = hasEq(state, eq.id) ? 1 : 0;
+        const c = eq.weight * x;
+        zBase += c;
+        contributions.push({
+          id: 'eq_' + eq.id,
+          label: eq.name,
+          category: 'equipment',
+          weight: eq.weight,
+          x: x,
+          contribution: c,
+          active: x > 0,
+          rationale: eq.rationale
+        });
+      }
+
+      // Environment terms
+      const ventEntry = ENVIRONMENT_COEFFS.ventilation[state.ventilation];
+      zBase += ventEntry.weight;
+      contributions.push({
+        id: 'env_vent_' + state.ventilation,
+        label: 'Ventilation: ' + ventEntry.label,
+        category: 'environment',
+        weight: ventEntry.weight,
+        x: 1,
+        contribution: ventEntry.weight,
+        active: ventEntry.weight !== 0,
+        rationale: ventEntry.rationale
+      });
+
+      const spaceEntry = ENVIRONMENT_COEFFS.workspace[state.workspace];
+      zBase += spaceEntry.weight;
+      contributions.push({
+        id: 'env_space_' + state.workspace,
+        label: 'Workspace: ' + spaceEntry.label,
+        category: 'environment',
+        weight: spaceEntry.weight,
+        x: 1,
+        contribution: spaceEntry.weight,
+        active: spaceEntry.weight !== 0,
+        rationale: spaceEntry.rationale
+      });
+
+      const supEntry = ENVIRONMENT_COEFFS.supervision[state.supervision];
+      zBase += supEntry.weight;
+      contributions.push({
+        id: 'env_sup_' + state.supervision,
+        label: 'Supervision: ' + supEntry.label,
+        category: 'environment',
+        weight: supEntry.weight,
+        x: 1,
+        contribution: supEntry.weight,
+        active: supEntry.weight !== 0,
+        rationale: supEntry.rationale
+      });
+
+      const protoX = state.prototypeMode ? 1 : 0;
+      const protoC = ENVIRONMENT_COEFFS.prototypeMode.weight * protoX;
+      zBase += protoC;
+      contributions.push({
+        id: 'env_prototype',
+        label: ENVIRONMENT_COEFFS.prototypeMode.label,
+        category: 'environment',
+        weight: ENVIRONMENT_COEFFS.prototypeMode.weight,
+        x: protoX,
+        contribution: protoC,
+        active: protoX > 0,
+        rationale: ENVIRONMENT_COEFFS.prototypeMode.rationale
+      });
+
+      const fatigueX = Math.max(0, (state.sessionHours - 2) / 6);
+      const fatigueC = ENVIRONMENT_COEFFS.fatigue.weight * fatigueX;
+      zBase += fatigueC;
+      contributions.push({
+        id: 'env_fatigue',
+        label: 'Session Fatigue (' + state.sessionHours + 'h)',
+        category: 'environment',
+        weight: ENVIRONMENT_COEFFS.fatigue.weight,
+        x: round2(fatigueX),
+        contribution: fatigueC,
+        active: fatigueX > 0,
+        rationale: ENVIRONMENT_COEFFS.fatigue.rationale
+      });
+
+      // Experience term
+      const expEntry = EXPERIENCE_COEFFS[state.experience];
+      zBase += expEntry.weight;
+      contributions.push({
+        id: 'exp_' + state.experience,
+        label: 'Experience: ' + expEntry.label,
+        category: 'experience',
+        weight: expEntry.weight,
+        x: 1,
+        contribution: expEntry.weight,
+        active: true,
+        rationale: expEntry.rationale
+      });
+
+      // Pairwise Interaction terms
+      const activeInteractions = [];
+      for (let ix = 0; ix < INTERACTIONS.length; ix++) {
+        const inter = INTERACTIONS[ix];
+        const triggered = inter.condition(state);
+        const x = triggered ? 1 : 0;
+        const c = inter.weight * x;
+        zBase += c;
+        if (triggered) {
+          activeInteractions.push(inter);
+        }
+        contributions.push({
+          id: inter.id,
+          label: inter.label,
+          category: 'interaction',
+          weight: inter.weight,
+          x: x,
+          contribution: c,
+          active: triggered,
+          rationale: inter.rationale
+        });
+      }
+
+      // Applicable PPE & Mitigation Controls
+      const ppeItems = getApplicablePPE(state);
+      const mitigationItems = getApplicableMitigations(state);
+      const allApplicable = ppeItems.concat(mitigationItems);
+      const applicableIds = {};
+      for (let k = 0; k < allApplicable.length; k++) {
+        applicableIds[allApplicable[k].id] = allApplicable[k];
+      }
+
+      const appliedControlObjects = [];
+      let zMitigationDelta = 0;
+      for (let k = 0; k < allApplicable.length; k++) {
+        const ctrl = allApplicable[k];
+        const isApplied = state.appliedControls.indexOf(ctrl.id) !== -1;
+        const x = isApplied ? 1 : 0;
+        const c = ctrl.weight * x;
+        if (isApplied) {
+          appliedControlObjects.push(ctrl);
+          zMitigationDelta += c;
+        }
+        contributions.push({
+          id: ctrl.id,
+          label: ctrl.title,
+          category: 'mitigation',
+          weight: ctrl.weight,
+          x: x,
+          contribution: c,
+          active: isApplied,
+          rationale: ctrl.reason || ctrl.detail
+        });
+      }
+
+      const zAfter = zBase + zMitigationDelta;
+
+      // Full-control ceiling estimate (if every applicable PPE + mitigation were applied)
+      let zFullDelta = 0;
+      for (let k = 0; k < allApplicable.length; k++) {
+        zFullDelta += allApplicable[k].weight;
+      }
+      const zFullMitigated = zBase + zFullDelta;
+
+      const beforeProb = sigmoid(zBase);
+      const afterProb = sigmoid(zAfter);
+      const fullProb = sigmoid(zFullMitigated);
+
+      const beforeScore = Math.round(beforeProb * 100);
+      const afterScore = Math.round(afterProb * 100);
+      const fullScore = Math.round(fullProb * 100);
+
+      const pointReduction = Math.max(0, beforeScore - afterScore);
+      const reductionPct = beforeScore > 0 ? Math.round((pointReduction / beforeScore) * 100) : 0;
+
+      // Estimate individual marginal impact in risk points for each control
+      const ppeWithImpact = ppeItems.map((item) => {
+        const applied = state.appliedControls.indexOf(item.id) !== -1;
+        const zWithout = applied ? (zAfter - item.weight) : zAfter;
+        const zWith = applied ? zAfter : (zAfter + item.weight);
+        const estDrop = Math.max(1, Math.round((sigmoid(zWithout) - sigmoid(zWith)) * 100));
+        return Object.assign({}, item, { applied: applied, estPointDrop: estDrop });
+      });
+
+      const mitigationsWithImpact = mitigationItems.map((item) => {
+        const applied = state.appliedControls.indexOf(item.id) !== -1;
+        const zWithout = applied ? (zAfter - item.weight) : zAfter;
+        const zWith = applied ? zAfter : (zAfter + item.weight);
+        const estDrop = Math.max(1, Math.round((sigmoid(zWithout) - sigmoid(zWith)) * 100));
+        return Object.assign({}, item, { applied: applied, estPointDrop: estDrop });
+      });
+
+      const domains = computeDomainScores(state, activeInteractions, appliedControlObjects);
+
+      return {
+        state: state,
+        meta: MODEL_META,
+        before: {
+          logit: zBase,
+          probability: beforeProb,
+          score: beforeScore,
+          classification: classifyRisk(beforeScore)
+        },
+        after: {
+          logit: zAfter,
+          probability: afterProb,
+          score: afterScore,
+          classification: classifyRisk(afterScore)
+        },
+        fullMitigated: {
+          logit: zFullMitigated,
+          probability: fullProb,
+          score: fullScore,
+          classification: classifyRisk(fullScore)
+        },
+        comparison: {
+          pointReduction: pointReduction,
+          reductionPct: reductionPct,
+          logOddsDelta: zMitigationDelta,
+          appliedCount: appliedControlObjects.length,
+          totalApplicableCount: allApplicable.length
+        },
+        activeInteractions: activeInteractions,
+        domains: domains,
+        ppe: ppeWithImpact,
+        mitigations: mitigationsWithImpact,
+        contributions: contributions
+      };
+    }
+
+    function getAllModelCoefficients() {
+      const list = [];
+      list.push({
+        id: 'intercept',
+        label: 'Intercept (\u03B2\u2080)',
+        category: 'baseline',
+        weight: MODEL_META.intercept,
+        oddsRatio: Math.exp(MODEL_META.intercept),
+        rationale: 'Baseline log-odds prior for empty lab bench.'
+      });
+      EQUIPMENT.forEach((eq) => {
+        list.push({ id: 'eq_' + eq.id, label: eq.name, category: 'equipment', weight: eq.weight, oddsRatio: Math.exp(eq.weight), rationale: eq.rationale });
+      });
+      Object.keys(ENVIRONMENT_COEFFS.ventilation).forEach((k) => {
+        const e = ENVIRONMENT_COEFFS.ventilation[k];
+        list.push({ id: 'env_vent_' + k, label: 'Ventilation: ' + e.label, category: 'environment', weight: e.weight, oddsRatio: Math.exp(e.weight), rationale: e.rationale });
+      });
+      Object.keys(ENVIRONMENT_COEFFS.workspace).forEach((k) => {
+        const e = ENVIRONMENT_COEFFS.workspace[k];
+        list.push({ id: 'env_space_' + k, label: 'Workspace: ' + e.label, category: 'environment', weight: e.weight, oddsRatio: Math.exp(e.weight), rationale: e.rationale });
+      });
+      Object.keys(ENVIRONMENT_COEFFS.supervision).forEach((k) => {
+        const e = ENVIRONMENT_COEFFS.supervision[k];
+        list.push({ id: 'env_sup_' + k, label: 'Supervision: ' + e.label, category: 'environment', weight: e.weight, oddsRatio: Math.exp(e.weight), rationale: e.rationale });
+      });
+      list.push({ id: 'env_prototype', label: ENVIRONMENT_COEFFS.prototypeMode.label, category: 'environment', weight: ENVIRONMENT_COEFFS.prototypeMode.weight, oddsRatio: Math.exp(ENVIRONMENT_COEFFS.prototypeMode.weight), rationale: ENVIRONMENT_COEFFS.prototypeMode.rationale });
+      list.push({ id: 'env_fatigue', label: ENVIRONMENT_COEFFS.fatigue.label, category: 'environment', weight: ENVIRONMENT_COEFFS.fatigue.weight, oddsRatio: Math.exp(ENVIRONMENT_COEFFS.fatigue.weight), rationale: ENVIRONMENT_COEFFS.fatigue.rationale });
+      Object.keys(EXPERIENCE_COEFFS).forEach((k) => {
+        const e = EXPERIENCE_COEFFS[k];
+        list.push({ id: 'exp_' + k, label: 'Experience: ' + e.label, category: 'experience', weight: e.weight, oddsRatio: Math.exp(e.weight), rationale: e.rationale });
+      });
+      INTERACTIONS.forEach((ix) => {
+        list.push({ id: ix.id, label: ix.label, category: 'interaction', weight: ix.weight, oddsRatio: Math.exp(ix.weight), rationale: ix.rationale });
+      });
+      PPE_CATALOG.forEach((p) => {
+        list.push({ id: p.id, label: 'PPE: ' + p.title, category: 'mitigation', weight: p.weight, oddsRatio: Math.exp(p.weight), rationale: p.reason });
+      });
+      MITIGATION_CATALOG.forEach((m) => {
+        list.push({ id: m.id, label: 'Control: ' + m.title, category: 'mitigation', weight: m.weight, oddsRatio: Math.exp(m.weight), rationale: m.detail });
+      });
+      return list;
+    }
+
+    function generateBriefMarkdown(result, timestampStr) {
+      const ts = timestampStr || new Date().toISOString();
+      const equipNames = result.state.equipment.length
+        ? result.state.equipment.map((id) => {
+            const found = EQUIPMENT.find((e) => e.id === id);
+            return found ? found.name : id;
+          }).join(', ')
+        : 'None selected';
+
+      const lines = [
+        '# LabGuard AI — University Engineering Lab Pre-Flight Safety Brief',
+        '',
+        '- **Generated:** ' + ts,
+        '- **Active Equipment:** ' + equipNames,
+        '- **Environment:** ' +
+          ENVIRONMENT_COEFFS.ventilation[result.state.ventilation].label + ' | ' +
+          ENVIRONMENT_COEFFS.workspace[result.state.workspace].label + ' | ' +
+          ENVIRONMENT_COEFFS.supervision[result.state.supervision].label,
+        '- **Operator Experience:** ' + EXPERIENCE_COEFFS[result.state.experience].label +
+          ' | **Session:** ' + result.state.sessionHours + 'h' +
+          (result.state.prototypeMode ? ' | **First-Run Prototype**' : ''),
+        '',
+        '## Risk Assessment Summary',
+        '- **Unmitigated Baseline Score:** ' + result.before.score + '/100 (' + result.before.classification.tier + ', logit z=' + result.before.logit.toFixed(2) + ')',
+        '- **Mitigated Residual Score:** ' + result.after.score + '/100 (' + result.after.classification.tier + ', logit z=' + result.after.logit.toFixed(2) + ')',
+        '- **Risk Reduction:** -' + result.comparison.pointReduction + ' pts (' + result.comparison.reductionPct + '% reduction with ' + result.comparison.appliedCount + '/' + result.comparison.totalApplicableCount + ' controls)',
+        '- **Clearance Status:** ' + result.after.classification.clearance,
+        ''
+      ];
+
+      if (result.activeInteractions.length > 0) {
+        lines.push('## Compounding Hazard Interactions');
+        result.activeInteractions.forEach((ix) => {
+          lines.push('- **' + ix.label + '** (+' + ix.weight.toFixed(2) + ' log-odds): ' + ix.rationale);
+        });
+        lines.push('');
+      }
+
+      lines.push('## Required & Recommended PPE Checklist');
+      if (result.ppe.length === 0) {
+        lines.push('- Standard lab attire (closed-toe shoes, safety glasses when entering active zone).');
+      } else {
+        result.ppe.forEach((p) => {
+          lines.push('- [' + (p.applied ? 'x' : ' ') + '] **' + p.title + '** (' + p.standard + ', ' + (p.required ? 'REQUIRED' : 'Recommended') + ') \u2014 ' + p.reason);
+        });
+      }
+      lines.push('');
+
+      lines.push('## Step-by-Step Mitigation Plan');
+      if (result.mitigations.length === 0) {
+        lines.push('- No specialized engineering controls triggered for current idle selection.');
+      } else {
+        result.mitigations.forEach((m, idx) => {
+          lines.push((idx + 1) + '. [' + (m.applied ? 'x' : ' ') + '] **[' + m.tier + '] ' + m.title + '** \u2014 ' + m.detail);
+        });
+      }
+      lines.push('');
+      lines.push('---');
+      lines.push('*Disclosure: ' + MODEL_META.syntheticDisclosure + ' Built with Antigravity / Gemini for SLAY HACKS 2026.*');
+      return lines.join('\n');
+    }
+
+    function createIncidentRecord(input, evalResult) {
+      const validTypes = ['prelab', 'nearmiss', 'incident', 'audit'];
+      const type = validTypes.indexOf(input.type) !== -1 ? input.type : 'prelab';
+      const title = String(input.title || '').trim() || 'Lab Safety Risk Scan';
+      const reporter = String(input.reporter || 'LAB').trim().slice(0, 16) || 'LAB';
+      const notes = String(input.notes || '').trim().slice(0, 600);
+      return {
+        id: 'lg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        timestamp: new Date().toISOString(),
+        title: title,
+        type: type,
+        reporter: reporter,
+        notes: notes,
+        equipment: evalResult.state.equipment.slice(),
+        beforeScore: evalResult.before.score,
+        afterScore: evalResult.after.score,
+        tier: evalResult.after.classification.tier,
+        controlsApplied: evalResult.comparison.appliedCount,
+        controlsTotal: evalResult.comparison.totalApplicableCount,
+        isSeed: Boolean(input.isSeed)
+      };
+    }
+
+    const LabGuardEngine = {
+      MODEL_META: MODEL_META,
+      EQUIPMENT: EQUIPMENT,
+      ENVIRONMENT_COEFFS: ENVIRONMENT_COEFFS,
+      EXPERIENCE_COEFFS: EXPERIENCE_COEFFS,
+      INTERACTIONS: INTERACTIONS,
+      DOMAINS: DOMAINS,
+      PPE_CATALOG: PPE_CATALOG,
+      MITIGATION_CATALOG: MITIGATION_CATALOG,
+      PRESETS: PRESETS,
+      sigmoid: sigmoid,
+      clamp: clamp,
+      normalizeState: normalizeState,
+      classifyRisk: classifyRisk,
+      evaluate: evaluate,
+      getAllModelCoefficients: getAllModelCoefficients,
+      generateBriefMarkdown: generateBriefMarkdown,
+      createIncidentRecord: createIncidentRecord
+    };
+
+    if (root) {
+      root.LabGuardEngine = LabGuardEngine;
+    }
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = LabGuardEngine;
+    }
+  })(typeof window !== 'undefined' ? window : globalThis);
+  /* === LABGUARD_ENGINE_END === */
+
+  /* === LABGUARD UI CONTROLLER === */
+  (function () {
+    'use strict';
+
+    const E = window.LabGuardEngine;
+    const STORAGE_KEY_LOG = 'labguard_ai_incidents_v1';
+    const STORAGE_KEY_STATE = 'labguard_ai_state_v1';
+
+    const EQUIP_SVGS = {
+      quadruped: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="6" rx="2"/><path d="M7 13l-2 7M10 13l-1 7M14 13l1 7M17 13l2 7"/><circle cx="17" cy="10" r="1" fill="currentColor"/></svg>',
+      lidar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="13" width="10" height="7" rx="1.5"/><circle cx="12" cy="9" r="3"/><path d="M4 9h3M17 9h3M6.3 5.2l2.1 1.6M17.7 5.2l-2.1 1.6"/></svg>',
+      battery: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M19 10h2v4h-2"/><path d="M12 9l-2 3h3l-2 3"/></svg>',
+      soldering: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5l-7 7"/><path d="M14 6l4 4"/><path d="M12 12l-5 5-3 2 2-3 5-5"/><path d="M5 6c0-1.5 1.5-2 1.5-3.5M9 5c0-1.2 1.2-1.8 1.2-3"/></svg>',
+      cnc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V5h12v15"/><path d="M12 5v7"/><path d="M10 12h4l-2 4-2-4z"/></svg>',
+      chemical: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.5L5.2 17a2.2 2.2 0 0 0 1.9 3.3h9.8a2.2 2.2 0 0 0 1.9-3.3L14 8.5V3"/><path d="M7.5 15h9"/></svg>'
+    };
+
+    let activePresetId = null;
+    let state = loadInitialState();
+    let activeTab = 'controls';
+    let hazardVizMode = 'bars';
+    let coefFilter = 'all';
+    let incidentFilter = 'all';
+    let incidents = loadIncidents();
+    let lastResult = null;
+    let toastTimer = null;
+
+    function loadInitialState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_STATE);
+        if (saved) {
+          return E.normalizeState(JSON.parse(saved));
+        }
+      } catch (e) { /* ignore storage errors */ }
+      activePresetId = E.PRESETS[0].id;
+      return E.normalizeState(E.PRESETS[0].state);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function getDefaultSeedIncidents() {
+      const s1 = E.evaluate({
+        equipment: ['quadruped', 'lidar', 'battery'],
+        ventilation: 'standard_hvac',
+        workspace: 'moderate',
+        supervision: 'buddy',
+        experience: 'intermediate',
+        sessionHours: 2.5,
+        prototypeMode: true,
+        appliedControls: ['ppe_safety_glasses', 'ppe_closed_shoes', 'ppe_laser_goggles', 'mit_quadruped_estop', 'mit_battery_containment']
+      });
+      const s2 = E.evaluate({
+        equipment: ['battery', 'soldering'],
+        ventilation: 'poor',
+        workspace: 'crowded',
+        supervision: 'solo',
+        experience: 'novice',
+        sessionHours: 5,
+        prototypeMode: true,
+        appliedControls: ['ppe_safety_glasses']
+      });
+      const r1 = E.createIncidentRecord({
+        title: '[Demo Seed] Unitree Gait Commissioning Pre-Flight',
+        type: 'prelab',
+        reporter: 'AR',
+        notes: 'Gantry tether inspected, hardware E-stop verified at <150ms cutoff, 2m floor tape perimeter active.',
+        isSeed: true
+      }, s1);
+      r1.timestamp = new Date(Date.now() - 86400000 * 2).toISOString();
+
+      const r2 = E.createIncidentRecord({
+        title: '[Demo Seed] Near-Miss: Unplugged XT60 Lead Near Hot Iron',
+        type: 'nearmiss',
+        reporter: 'JL',
+        notes: 'Soldered motor harness while 6S LiPo pack sat on cluttered bench. Stopped work, isolated battery in fireproof bag, moved to fume hood.',
+        isSeed: true
+      }, s2);
+      r2.timestamp = new Date(Date.now() - 86400000).toISOString();
+      return [r2, r1];
+    }
+
+    function loadIncidents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LOG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) { /* ignore */ }
+      const seeds = getDefaultSeedIncidents();
+      saveIncidents(seeds);
+      return seeds;
+    }
+
+    function saveIncidents(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_LOG, JSON.stringify(list));
+      } catch (e) { /* ignore */ }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatSigned(num) {
+      const rounded = num.toFixed(2);
+      return num > 0 ? '+' + rounded : rounded;
+    }
+
+    function prepCanvas(canvas, cssHeight) {
+      if (!canvas || !canvas.parentElement) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = Math.max(240, Math.floor(rect.width));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = width + 'px';
+      canvas.style.height = cssHeight + 'px';
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(cssHeight * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, cssHeight);
+      return { ctx: ctx, width: width, height: cssHeight };
+    }
+
+    /* --- Build Static Interactive Controls --- */
+    function initPresets() {
+      const container = document.getElementById('presets-container');
+      E.PRESETS.forEach((preset) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-chip';
+        btn.dataset.presetId = preset.id;
+        btn.innerHTML = '<span class="preset-dot" style="background:' + preset.dotColor + '"></span>' + escapeHtml(preset.name);
+        btn.addEventListener('click', () => {
+          state = E.normalizeState(preset.state);
+          activePresetId = preset.id;
+          saveState();
+          renderAll();
+          showToast('Loaded preset: ' + preset.name);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function initEquipmentGrid() {
+      const grid = document.getElementById('equipment-grid');
+      E.EQUIPMENT.forEach((eq) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'equip-card';
+        btn.dataset.eqId = eq.id;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML =
+          '<div class="equip-top">' +
+            '<div class="equip-icon" aria-hidden="true">' + (EQUIP_SVGS[eq.id] || '') + '</div>' +
+            '<span class="equip-weight">+' + eq.weight.toFixed(2) + '</span>' +
+          '</div>' +
+          '<div class="equip-name">' + escapeHtml(eq.name) + '</div>' +
+          '<div class="equip-tag">' + escapeHtml(eq.subtitle) + '</div>';
+
+        btn.addEventListener('click', () => {
+          const idx = state.equipment.indexOf(eq.id);
+          if (idx === -1) {
+            state.equipment.push(eq.id);
+          } else {
+            state.equipment.splice(idx, 1);
+          }
+          activePresetId = null;
+          saveState();
+          renderAll();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function bindSegmented(containerId, key) {
+      const el = document.getElementById(containerId);
+      el.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state[key] = btn.dataset.value;
+          activePresetId = null;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function bindUIEvents() {
+      bindSegmented('seg-ventilation', 'ventilation');
+      bindSegmented('seg-workspace', 'workspace');
+      bindSegmented('seg-supervision', 'supervision');
+      bindSegmented('seg-experience', 'experience');
+
+      document.getElementById('input-hours').addEventListener('input', (ev) => {
+        state.sessionHours = parseFloat(ev.target.value);
+        activePresetId = null;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('input-prototype').addEventListener('change', (ev) => {
+        state.prototypeMode = ev.target.checked;
+        activePresetId = null;
+        saveState();
+        renderAll();
+      });
+
+      // Header buttons
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        state = E.normalizeState({
+          equipment: [],
+          ventilation: 'standard_hvac',
+          workspace: 'clear',
+          supervision: 'buddy',
+          experience: 'intermediate',
+          sessionHours: 2,
+          prototypeMode: false,
+          appliedControls: []
+        });
+        activePresetId = null;
+        saveState();
+        renderAll();
+        showToast('Reset lab configuration to empty bench');
+      });
+
+      document.getElementById('btn-jump-model').addEventListener('click', () => {
+        switchTab('model');
+        document.getElementById('panel-model').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      document.getElementById('btn-quick-log').addEventListener('click', () => {
+        if (!lastResult) return;
+        const equipSummary = lastResult.state.equipment.length
+          ? lastResult.state.equipment.map((id) => (E.EQUIPMENT.find((e) => e.id === id) || {}).short || id).join(' + ')
+          : 'Idle Lab Bench';
+        const rec = E.createIncidentRecord({
+          title: 'Pre-Lab Scan: ' + equipSummary,
+          type: 'prelab',
+          reporter: 'OP',
+          notes: 'Baseline ' + lastResult.before.score + '/100 \u2192 Residual ' + lastResult.after.score + '/100 (' + lastResult.after.classification.tier + '). ' + lastResult.comparison.appliedCount + '/' + lastResult.comparison.totalApplicableCount + ' controls verified.'
+        }, lastResult);
+        incidents.unshift(rec);
+        saveIncidents(incidents);
+        renderIncidentLog();
+        switchTab('incidents');
+        showToast('Snapshot saved to Incident & Pre-Lab Log');
+      });
+
+      // Apply / Clear controls buttons
+      function applyAllControls() {
+        if (!lastResult) return;
+        const allIds = lastResult.ppe.map((p) => p.id).concat(lastResult.mitigations.map((m) => m.id));
+        state.appliedControls = allIds;
+        saveState();
+        renderAll();
+        showToast('Applied all ' + allIds.length + ' recommended controls');
+      }
+
+      function clearAllControls() {
+        state.appliedControls = [];
+        saveState();
+        renderAll();
+        showToast('Showing unmitigated baseline state');
+      }
+
+      document.getElementById('btn-apply-all-hero').addEventListener('click', applyAllControls);
+      document.getElementById('btn-clear-controls-hero').addEventListener('click', clearAllControls);
+      document.getElementById('btn-compare-apply-all').addEventListener('click', applyAllControls);
+      document.getElementById('btn-compare-clear').addEventListener('click', clearAllControls);
+
+      document.getElementById('btn-check-req-ppe').addEventListener('click', () => {
+        if (!lastResult) return;
+        const set = new Set(state.appliedControls);
+        lastResult.ppe.forEach((p) => { if (p.required) set.add(p.id); });
+        state.appliedControls = Array.from(set);
+        saveState();
+        renderAll();
+        showToast('Checked all required PPE items');
+      });
+
+      document.getElementById('btn-uncheck-ppe').addEventListener('click', () => {
+        if (!lastResult) return;
+        const ppeIds = new Set(lastResult.ppe.map((p) => p.id));
+        state.appliedControls = state.appliedControls.filter((id) => !ppeIds.has(id));
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-check-all-mit').addEventListener('click', () => {
+        if (!lastResult) return;
+        const set = new Set(state.appliedControls);
+        lastResult.mitigations.forEach((m) => set.add(m.id));
+        state.appliedControls = Array.from(set);
+        saveState();
+        renderAll();
+        showToast('Applied all mitigation plan steps');
+      });
+
+      document.getElementById('btn-uncheck-mit').addEventListener('click', () => {
+        if (!lastResult) return;
+        const mitIds = new Set(lastResult.mitigations.map((m) => m.id));
+        state.appliedControls = state.appliedControls.filter((id) => !mitIds.has(id));
+        saveState();
+        renderAll();
+      });
+
+      // Hazard visualization toggle
+      document.getElementById('viz-mode-bars').addEventListener('click', () => {
+        hazardVizMode = 'bars';
+        document.getElementById('viz-mode-bars').classList.add('active');
+        document.getElementById('viz-mode-radar').classList.remove('active');
+        document.getElementById('hazard-bars-container').style.display = 'flex';
+        document.getElementById('hazard-radar-wrap').style.display = 'none';
+      });
+
+      document.getElementById('viz-mode-radar').addEventListener('click', () => {
+        hazardVizMode = 'radar';
+        document.getElementById('viz-mode-radar').classList.add('active');
+        document.getElementById('viz-mode-bars').classList.remove('active');
+        document.getElementById('hazard-bars-container').style.display = 'none';
+        document.getElementById('hazard-radar-wrap').style.display = 'block';
+        if (lastResult) drawRadarChart(lastResult);
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Model coefficient filters
+      document.getElementById('coef-filter-pills').addEventListener('click', (ev) => {
+        const pill = ev.target.closest('.filter-pill');
+        if (!pill) return;
+        coefFilter = pill.dataset.cat;
+        document.querySelectorAll('#coef-filter-pills .filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+        if (lastResult) renderCoefficientTable(lastResult);
+      });
+
+      // Incident log filters & actions
+      document.getElementById('inc-filter-pills').addEventListener('click', (ev) => {
+        const pill = ev.target.closest('.filter-pill');
+        if (!pill) return;
+        incidentFilter = pill.dataset.type;
+        document.querySelectorAll('#inc-filter-pills .filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+        renderIncidentLog();
+      });
+
+      document.getElementById('incident-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!lastResult) return;
+        const titleEl = document.getElementById('inc-title');
+        const typeEl = document.getElementById('inc-type');
+        const repEl = document.getElementById('inc-reporter');
+        const notesEl = document.getElementById('inc-notes');
+        const rec = E.createIncidentRecord({
+          title: titleEl.value,
+          type: typeEl.value,
+          reporter: repEl.value,
+          notes: notesEl.value
+        }, lastResult);
+        incidents.unshift(rec);
+        saveIncidents(incidents);
+        titleEl.value = '';
+        notesEl.value = '';
+        renderIncidentLog();
+        showToast('Saved entry to localStorage lab log');
+      });
+
+      document.getElementById('btn-export-log').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(incidents, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'labguard-incident-log.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported incident log as JSON');
+      });
+
+      document.getElementById('btn-seed-log').addEventListener('click', () => {
+        const seeds = getDefaultSeedIncidents();
+        incidents = seeds.concat(incidents.filter((item) => !item.isSeed));
+        saveIncidents(incidents);
+        renderIncidentLog();
+        showToast('Loaded sample demo log entries');
+      });
+
+      document.getElementById('btn-clear-log').addEventListener('click', () => {
+        incidents = [];
+        saveIncidents(incidents);
+        renderIncidentLog();
+        showToast('Cleared all log entries');
+      });
+
+      // Printable Safety Brief Modal
+      document.getElementById('btn-open-brief').addEventListener('click', openBriefModal);
+      document.getElementById('btn-close-brief').addEventListener('click', closeBriefModal);
+      document.getElementById('brief-modal').addEventListener('click', (ev) => {
+        if (ev.target.id === 'brief-modal') closeBriefModal();
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') closeBriefModal();
+      });
+
+      document.getElementById('btn-print-brief').addEventListener('click', () => {
+        if (!lastResult) return;
+        const html = buildBriefHtml(lastResult);
+        document.getElementById('print-only-sheet').innerHTML = '<div class="brief-paper">' + html + '</div>';
+        window.print();
+      });
+
+      document.getElementById('btn-copy-brief').addEventListener('click', () => {
+        if (!lastResult) return;
+        const md = E.generateBriefMarkdown(lastResult);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(() => showToast('Copied safety brief Markdown to clipboard')).catch(() => fallbackCopy(md));
+        } else {
+          fallbackCopy(md);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!lastResult) return;
+        drawAttributionChart(lastResult);
+        if (hazardVizMode === 'radar') drawRadarChart(lastResult);
+        if (activeTab === 'compare') drawCompareChart(lastResult);
+        if (activeTab === 'incidents') drawHistoryChart();
+      });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied safety brief Markdown'); } catch (e) { showToast('Copy unavailable'); }
+      ta.remove();
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isAct = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === 'panel-' + tabId);
+      });
+      if (tabId === 'compare' && lastResult) {
+        requestAnimationFrame(() => drawCompareChart(lastResult));
+      } else if (tabId === 'incidents') {
+        requestAnimationFrame(() => drawHistoryChart());
+      }
+    }
+
+    /* --- Render Functions --- */
+    function renderAll() {
+      const res = E.evaluate(state);
+      lastResult = res;
+
+      syncLeftControls(res);
+      renderHeroTelemetry(res);
+      renderHazardBars(res);
+      drawAttributionChart(res);
+      if (hazardVizMode === 'radar') drawRadarChart(res);
+      renderPPEAndMitigations(res);
+      renderCompareTable(res);
+      if (activeTab === 'compare') drawCompareChart(res);
+      renderCoefficientTable(res);
+      renderIncidentLog();
+      updateSnapshotSummary(res);
+    }
+
+    function syncLeftControls(res) {
+      // Preset chips
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.presetId === activePresetId);
+      });
+
+      // Equipment cards
+      document.querySelectorAll('.equip-card').forEach((card) => {
+        const active = res.state.equipment.indexOf(card.dataset.eqId) !== -1;
+        card.classList.toggle('selected', active);
+        card.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.getElementById('equip-count-badge').textContent = res.state.equipment.length + ' selected';
+
+      // Interaction alerts
+      const ixBox = document.getElementById('interaction-alerts');
+      if (res.activeInteractions.length === 0) {
+        ixBox.innerHTML = '';
+      } else {
+        ixBox.innerHTML = res.activeInteractions.map((ix) =>
+          '<div class="interaction-alert">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+            '<div><strong>Compounding Hazard (' + escapeHtml(ix.label) + ', +' + ix.weight.toFixed(2) + '):</strong> ' + escapeHtml(ix.rationale) + '</div>' +
+          '</div>'
+        ).join('');
+      }
+
+      // Segmented controls
+      ['ventilation', 'workspace', 'supervision', 'experience'].forEach((key) => {
+        const container = document.getElementById('seg-' + key);
+        container.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.value === res.state[key]);
+        });
+      });
+
+      const vW = E.ENVIRONMENT_COEFFS.ventilation[res.state.ventilation].weight;
+      const sW = E.ENVIRONMENT_COEFFS.workspace[res.state.workspace].weight;
+      const supW = E.ENVIRONMENT_COEFFS.supervision[res.state.supervision].weight;
+      const expW = E.EXPERIENCE_COEFFS[res.state.experience].weight;
+      const fatX = Math.max(0, (res.state.sessionHours - 2) / 6);
+      const fatC = E.ENVIRONMENT_COEFFS.fatigue.weight * fatX;
+
+      document.getElementById('lbl-vent-w').textContent = 'w = ' + formatSigned(vW);
+      document.getElementById('lbl-space-w').textContent = 'w = ' + formatSigned(sW);
+      document.getElementById('lbl-sup-w').textContent = 'w = ' + formatSigned(supW);
+      document.getElementById('lbl-exp-w').textContent = 'w = ' + formatSigned(expW);
+      document.getElementById('input-hours').value = res.state.sessionHours;
+      document.getElementById('lbl-hours-val').textContent = res.state.sessionHours.toFixed(1) + ' hrs (' + formatSigned(fatC) + ')';
+      document.getElementById('input-prototype').checked = res.state.prototypeMode;
+    }
+
+    function renderHeroTelemetry(res) {
+      const arcLen = 326.73;
+      const beforeOffset = arcLen * (1 - res.before.score / 100);
+      const afterOffset = arcLen * (1 - res.after.score / 100);
+
+      document.getElementById('gauge-baseline-arc').setAttribute('stroke-dashoffset', beforeOffset.toFixed(1));
+      document.getElementById('gauge-active-arc').setAttribute('stroke-dashoffset', afterOffset.toFixed(1));
+      document.getElementById('gauge-score-text').textContent = String(res.after.score);
+      document.getElementById('gauge-score-text').setAttribute('fill', res.after.classification.color);
+
+      const tierText = document.getElementById('gauge-tier-text');
+      tierText.textContent = res.after.classification.tier + ' RISK';
+      tierText.setAttribute('fill', res.after.classification.color);
+      document.getElementById('gauge-logit-text').textContent = 'z = ' + formatSigned(res.after.logit);
+
+      const banner = document.getElementById('clearance-banner');
+      banner.textContent = res.after.classification.clearance;
+      banner.style.color = res.after.classification.color;
+      banner.style.background = res.after.classification.bg;
+      banner.style.borderColor = res.after.classification.border;
+
+      // KPIs
+      const beforeEl = document.getElementById('kpi-before-score');
+      beforeEl.textContent = res.before.score + '/100';
+      beforeEl.style.color = res.before.classification.color;
+      document.getElementById('kpi-before-tier').textContent = res.before.classification.tier + ' (z = ' + formatSigned(res.before.logit) + ')';
+
+      const afterEl = document.getElementById('kpi-after-score');
+      afterEl.textContent = res.after.score + '/100';
+      afterEl.style.color = res.after.classification.color;
+      document.getElementById('kpi-after-tier').textContent = res.after.classification.tier + ' (z = ' + formatSigned(res.after.logit) + ')';
+
+      document.getElementById('kpi-delta-val').textContent = res.comparison.pointReduction > 0
+        ? '-' + res.comparison.pointReduction + ' pts'
+        : '0 pts';
+      document.getElementById('kpi-delta-pct').textContent =
+        res.comparison.reductionPct + '% reduction (' + res.comparison.appliedCount + ' controls)';
+
+      // Live Formula
+      const activeDrivers = res.contributions.filter((c) => c.active && c.category !== 'baseline').length;
+      document.getElementById('live-formula-text').textContent =
+        'P = \u03C3(' + formatSigned(res.after.logit) + ') = ' + (res.after.probability * 100).toFixed(1) + '%';
+      document.getElementById('active-features-pill').textContent = activeDrivers + ' active terms';
+
+      // Progress bar
+      const pct = res.comparison.totalApplicableCount > 0
+        ? Math.round((res.comparison.appliedCount / res.comparison.totalApplicableCount) * 100)
+        : 0;
+      document.getElementById('controls-progress-label').textContent =
+        res.comparison.appliedCount + ' / ' + res.comparison.totalApplicableCount + ' recommended controls active';
+      document.getElementById('controls-progress-fill').style.width = pct + '%';
+      document.getElementById('controls-logodds-delta').textContent =
+        '\u0394z = ' + formatSigned(res.comparison.logOddsDelta);
+    }
+
+    function renderHazardBars(res) {
+      const container = document.getElementById('hazard-bars-container');
+      container.innerHTML = res.domains.map((d) => {
+        const cls = E.classifyRisk(d.afterScore);
+        const deltaText = d.delta > 0
+          ? '<span style="color:#34d399;">(-' + d.delta + ')</span>'
+          : '';
+        return (
+          '<div class="hbar-item">' +
+            '<div class="hbar-head">' +
+              '<span class="hbar-name">' + escapeHtml(d.name) + '</span>' +
+              '<span class="hbar-vals">' +
+                '<span style="color:var(--text-3);">' + d.beforeScore + '</span>' +
+                '<span style="color:var(--text-3);">&rarr;</span>' +
+                '<strong style="color:' + cls.color + ';">' + d.afterScore + '</strong>' +
+                deltaText +
+              '</span>' +
+            '</div>' +
+            '<div class="hbar-track">' +
+              '<div class="hbar-before" style="width:' + d.beforeScore + '%; background:' + d.color + ';"></div>' +
+              '<div class="hbar-after" style="width:' + d.afterScore + '%; background:' + d.color + ';"></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    /* --- Canvas Charts --- */
+    function drawRadarChart(res) {
+      const canvas = document.getElementById('canvas-radar');
+      const setup = prepCanvas(canvas, 240);
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+
+      const cx = width / 2;
+      const cy = height / 2 + 4;
+      const maxR = Math.min(width, height) * 0.34;
+      const domains = res.domains;
+      const n = domains.length;
+
+      // Grid rings
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      for (let rStep = 1; rStep <= 4; rStep++) {
+        const r = (maxR * rStep) / 4;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Spokes & Labels
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      for (let i = 0; i < n; i++) {
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        const x2 = cx + Math.cos(angle) * maxR;
+        const y2 = cy + Math.sin(angle) * maxR;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.stroke();
+
+        const lx = cx + Math.cos(angle) * (maxR + 18);
+        const ly = cy + Math.sin(angle) * (maxR + 18);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = Math.cos(angle) > 0.2 ? 'left' : (Math.cos(angle) < -0.2 ? 'right' : 'center');
+        ctx.textBaseline = 'middle';
+        ctx.fillText(domains[i].short, lx, ly);
+      }
+
+      function drawPoly(key, fillStyle, strokeStyle, dashed) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const frac = domains[i][key] / 100;
+          const x = cx + Math.cos(angle) * maxR * frac;
+          const y = cy + Math.sin(angle) * maxR * frac;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawPoly('beforeScore', 'rgba(239, 68, 68, 0.14)', 'rgba(248, 113, 113, 0.72)', true);
+      drawPoly('afterScore', 'rgba(34, 211, 238, 0.22)', '#22d3ee', false);
+
+      // Legend
+      ctx.font = '600 10.5px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f87171';
+      ctx.fillText('-- Baseline', 10, 14);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillText('__ Residual', 98, 14);
+    }
+
+    function drawAttributionChart(res) {
+      const canvas = document.getElementById('canvas-attribution');
+      const setup = prepCanvas(canvas, 240);
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+
+      // Active non-zero terms excluding intercept, sorted by absolute magnitude
+      const items = res.contributions
+        .filter((c) => c.category !== 'baseline' && Math.abs(c.contribution) > 0.001)
+        .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
+        .slice(0, 8);
+
+      if (items.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Select equipment or adjust environment to inspect log-odds drivers.', width / 2, height / 2);
+        return;
+      }
+
+      const labelW = Math.min(155, Math.floor(width * 0.40));
+      const valW = 48;
+      const plotLeft = labelW + 8;
+      const plotRight = width - valW - 8;
+      const plotW = Math.max(60, plotRight - plotLeft);
+      const zeroX = plotLeft + plotW / 2;
+
+      const maxAbs = Math.max(0.8, ...items.map((it) => Math.abs(it.contribution)));
+      const rowH = Math.min(26, Math.floor((height - 26) / items.length));
+      const startY = 20;
+
+      // Zero axis line
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(zeroX, startY - 6);
+      ctx.lineTo(zeroX, startY + items.length * rowH);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.font = '600 10px ui-monospace, monospace';
+      ctx.fillStyle = '#34d399';
+      ctx.textAlign = 'left';
+      ctx.fillText('\u2190 Safer (-log-odds)', plotLeft, 11);
+      ctx.fillStyle = '#f87171';
+      ctx.textAlign = 'right';
+      ctx.fillText('Riskier (+log-odds) \u2192', plotRight, 11);
+
+      items.forEach((it, idx) => {
+        const y = startY + idx * rowH;
+        const barH = Math.max(10, rowH - 9);
+        const barY = y + (rowH - barH) / 2;
+        const barLen = (Math.abs(it.contribution) / maxAbs) * (plotW / 2 - 4);
+        const isPos = it.contribution > 0;
+
+        // Feature label
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 11px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        let lbl = it.label.replace(/^(Ventilation|Workspace|Supervision|Experience):\s*/, '');
+        if (lbl.length > 22) lbl = lbl.slice(0, 21) + '\u2026';
+        ctx.fillText(lbl, labelW, y + rowH / 2);
+
+        // Bar
+        ctx.fillStyle = isPos
+          ? (it.category === 'interaction' ? '#f59e0b' : '#ef4444')
+          : '#10b981';
+        const bx = isPos ? zeroX : (zeroX - barLen);
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(bx, barY, Math.max(2, barLen), barH, 3);
+        } else {
+          ctx.rect(bx, barY, Math.max(2, barLen), barH);
+        }
+        ctx.fill();
+
+        // Numeric value
+        ctx.fillStyle = isPos ? '#fca5a5' : '#6ee7b7';
+        ctx.font = '700 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(formatSigned(it.contribution), plotRight + 6, y + rowH / 2);
+      });
+    }
+
+    function drawCompareChart(res) {
+      const canvas = document.getElementById('canvas-compare');
+      const setup = prepCanvas(canvas, 250);
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+
+      const items = [
+        { short: 'OVERALL', beforeScore: res.before.score, afterScore: res.after.score }
+      ].concat(res.domains);
+
+      const padL = 36;
+      const padR = 16;
+      const padT = 30;
+      const padB = 38;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      // Grid lines
+      ctx.font = '600 10px ui-monospace, monospace';
+      for (let v = 0; v <= 100; v += 25) {
+        const y = padT + plotH * (1 - v / 100);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(width - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(v), padL - 6, y);
+      }
+
+      // Legend
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.78)';
+      ctx.fillRect(padL, 8, 11, 10);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Before (Unmitigated)', padL + 16, 13);
+
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(padL + 156, 8, 11, 10);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('After (Mitigated)', padL + 172, 13);
+
+      const groupW = plotW / items.length;
+      const barW = Math.min(24, Math.max(10, Math.floor((groupW - 14) / 2)));
+
+      items.forEach((it, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const hBefore = (it.beforeScore / 100) * plotH;
+        const hAfter = (it.afterScore / 100) * plotH;
+
+        const x1 = cx - barW - 2;
+        const x2 = cx + 2;
+
+        // Before bar
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.72)';
+        ctx.fillRect(x1, padT + plotH - hBefore, barW, hBefore);
+
+        // After bar
+        ctx.fillStyle = idx === 0 ? '#10b981' : '#22d3ee';
+        ctx.fillRect(x2, padT + plotH - hAfter, barW, hAfter);
+
+        // Value labels
+        ctx.font = '700 9.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(String(it.beforeScore), x1 + barW / 2, padT + plotH - hBefore - 7);
+        ctx.fillStyle = idx === 0 ? '#6ee7b7' : '#67e8f9';
+        ctx.fillText(String(it.afterScore), x2 + barW / 2, padT + plotH - hAfter - 7);
+
+        // X label
+        ctx.fillStyle = idx === 0 ? '#f8fafc' : '#94a3b8';
+        ctx.font = idx === 0 ? '700 10.5px sans-serif' : '600 10px sans-serif';
+        ctx.fillText(it.short, cx, height - 16);
+      });
+    }
+
+    function drawHistoryChart() {
+      const canvas = document.getElementById('canvas-history');
+      const setup = prepCanvas(canvas, 92);
+      if (!setup) return;
+      const { ctx, width, height } = setup;
+
+      const chronological = incidents.slice(0, 12).reverse();
+      if (chronological.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No logged lab scans yet. Click "Log Scan" or save an entry to track trends.', width / 2, height / 2);
+        return;
+      }
+
+      const padL = 28;
+      const padR = 14;
+      const padT = 12;
+      const padB = 18;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      // Reference line at 50
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH / 2);
+      ctx.lineTo(width - padR, padT + plotH / 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('100', padL - 4, padT + 4);
+      ctx.fillText('0', padL - 4, padT + plotH + 2);
+
+      const stepX = chronological.length > 1 ? plotW / (chronological.length - 1) : 0;
+
+      function plotLine(key, color, dashed) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        chronological.forEach((rec, idx) => {
+          const x = chronological.length === 1 ? padL + plotW / 2 : padL + idx * stepX;
+          const y = padT + plotH * (1 - E.clamp(Number(rec[key]) || 0, 0, 100) / 100);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        chronological.forEach((rec, idx) => {
+          const x = chronological.length === 1 ? padL + plotW / 2 : padL + idx * stepX;
+          const y = padT + plotH * (1 - E.clamp(Number(rec[key]) || 0, 0, 100) / 100);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      plotLine('beforeScore', 'rgba(248, 113, 113, 0.7)', true);
+      plotLine('afterScore', '#22d3ee', false);
+    }
+
+    /* --- PPE & Mitigation Checklists --- */
+    function toggleControl(controlId, checked) {
+      const idx = state.appliedControls.indexOf(controlId);
+      if (checked && idx === -1) {
+        state.appliedControls.push(controlId);
+      } else if (!checked && idx !== -1) {
+        state.appliedControls.splice(idx, 1);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function renderPPEAndMitigations(res) {
+      document.getElementById('tab-count-controls').textContent =
+        res.comparison.appliedCount + '/' + res.comparison.totalApplicableCount;
+
+      const ppeEl = document.getElementById('ppe-list');
+      if (res.ppe.length === 0) {
+        ppeEl.innerHTML = '<div class="check-item"><div class="check-content"><div class="check-title">No specialized PPE triggered</div><div class="check-meta">Select lab equipment on the left to generate equipment-specific ANSI/EN PPE requirements.</div></div></div>';
+      } else {
+        ppeEl.innerHTML = res.ppe.map((item) =>
+          '<label class="check-item ' + (item.applied ? 'checked' : '') + '">' +
+            '<input type="checkbox" data-ctrl-id="' + escapeHtml(item.id) + '" ' + (item.applied ? 'checked' : '') + ' />' +
+            '<div class="check-content">' +
+              '<div class="check-top">' +
+                '<span class="check-title">' + escapeHtml(item.title) + '</span>' +
+                '<span style="display:flex; gap:5px; align-items:center;">' +
+                  '<span class="badge-pill ' + (item.required ? 'badge-red' : 'badge-amber') + '">' + (item.required ? 'Required' : 'Recommended') + '</span>' +
+                  '<span class="delta-pill">-' + item.estPointDrop + ' pts</span>' +
+                '</span>' +
+              '</div>' +
+              '<div class="check-meta"><span class="mono" style="color:var(--cyan);">' + escapeHtml(item.standard) + '</span> &middot; ' + escapeHtml(item.reason) + '</div>' +
+            '</div>' +
+          '</label>'
+        ).join('');
+      }
+
+      const mitEl = document.getElementById('mitigation-list');
+      if (res.mitigations.length === 0) {
+        mitEl.innerHTML = '<div class="check-item"><div class="check-content"><div class="check-title">Lab station idle — no active engineering controls required</div><div class="check-meta">Add equipment or risk conditions to generate a prioritized Hierarchy-of-Controls plan.</div></div></div>';
+      } else {
+        mitEl.innerHTML = res.mitigations.map((item, idx) => {
+          const tierBadge = item.tier === 'Elimination' ? 'badge-red' : (item.tier === 'Engineering' ? 'badge-cyan' : (item.tier === 'Emergency' ? 'badge-amber' : 'badge-indigo'));
+          return (
+            '<label class="check-item ' + (item.applied ? 'checked' : '') + '">' +
+              '<input type="checkbox" data-ctrl-id="' + escapeHtml(item.id) + '" ' + (item.applied ? 'checked' : '') + ' />' +
+              '<span class="step-num">' + (idx + 1) + '</span>' +
+              '<div class="check-content">' +
+                '<div class="check-top">' +
+                  '<span class="check-title">' + escapeHtml(item.title) + '</span>' +
+                  '<span style="display:flex; gap:5px; align-items:center;">' +
+                    '<span class="badge-pill ' + tierBadge + '">' + escapeHtml(item.tier) + '</span>' +
+                    '<span class="delta-pill">-' + item.estPointDrop + ' pts</span>' +
+                  '</span>' +
+                '</div>' +
+                '<div class="check-meta">' + escapeHtml(item.detail) + ' <span class="mono" style="color:var(--text-3);">(w=' + item.weight.toFixed(2) + ')</span></div>' +
+              '</div>' +
+            '</label>'
+          );
+        }).join('');
+      }
+
+      // Bind checkboxes
+      ppeEl.querySelectorAll('input[data-ctrl-id]').forEach((cb) => {
+        cb.addEventListener('change', () => toggleControl(cb.dataset.ctrlId, cb.checked));
+      });
+      mitEl.querySelectorAll('input[data-ctrl-id]').forEach((cb) => {
+        cb.addEventListener('change', () => toggleControl(cb.dataset.ctrlId, cb.checked));
+      });
+    }
+
+    function renderCompareTable(res) {
+      const tbody = document.getElementById('compare-table-body');
+      const rows = [{
+        name: 'Overall Composite Risk',
+        beforeScore: res.before.score,
+        afterScore: res.after.score,
+        delta: res.comparison.pointReduction
+      }].concat(res.domains);
+
+      tbody.innerHTML = rows.map((row, idx) => {
+        const clsAfter = E.classifyRisk(row.afterScore);
+        return (
+          '<tr class="' + (idx === 0 ? 'active-row' : '') + '">' +
+            '<td><strong>' + escapeHtml(row.name) + '</strong></td>' +
+            '<td class="mono">' + row.beforeScore + '/100</td>' +
+            '<td class="mono" style="color:' + clsAfter.color + '; font-weight:700;">' + row.afterScore + '/100</td>' +
+            '<td class="mono ' + (row.delta > 0 ? 'neg-num' : 'zero-num') + '">' + (row.delta > 0 ? '-' + row.delta + ' pts' : '0 pts') + '</td>' +
+            '<td><span class="badge-pill" style="color:' + clsAfter.color + '; border-color:' + clsAfter.border + '; background:' + clsAfter.bg + ';">' + clsAfter.tier + '</span></td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function renderCoefficientTable(res) {
+      const allCoefs = E.getAllModelCoefficients();
+      document.getElementById('tab-count-coefs').textContent = String(allCoefs.length);
+
+      // Map current contributions by id
+      const contribMap = {};
+      res.contributions.forEach((c) => { contribMap[c.id] = c; });
+
+      // Build readable live equation
+      const activeTerms = res.contributions.filter((c) => c.category !== 'baseline' && Math.abs(c.contribution) > 0.001);
+      const eqParts = [res.meta.intercept.toFixed(2)].concat(activeTerms.map((t) => formatSigned(t.contribution)));
+      document.getElementById('model-live-equation').textContent =
+        'z = ' + eqParts.join(' ') + ' = ' + formatSigned(res.after.logit);
+      document.getElementById('model-live-prob').textContent =
+        'P = \u03C3(' + formatSigned(res.after.logit) + ') = ' + res.after.probability.toFixed(4) + ' \u2192 ' + res.after.score + '/100';
+
+      const filtered = allCoefs.filter((item) => {
+        const c = contribMap[item.id];
+        if (coefFilter === 'all') return true;
+        if (coefFilter === 'active') return Boolean(c && c.active);
+        return item.category === coefFilter;
+      });
+
+      const tbody = document.getElementById('coef-table-body');
+      tbody.innerHTML = filtered.map((item) => {
+        const c = contribMap[item.id];
+        const xVal = c ? c.x : 0;
+        const cVal = c ? c.contribution : 0;
+        const isActive = Boolean(c && c.active);
+        const wClass = item.weight > 0 ? 'pos-num' : (item.weight < 0 ? 'neg-num' : 'zero-num');
+        const cClass = cVal > 0 ? 'pos-num' : (cVal < 0 ? 'neg-num' : 'zero-num');
+        return (
+          '<tr class="' + (isActive ? 'active-row' : '') + '">' +
+            '<td><strong>' + escapeHtml(item.label) + '</strong></td>' +
+            '<td><span class="badge-pill">' + escapeHtml(item.category) + '</span></td>' +
+            '<td class="mono ' + wClass + '">' + formatSigned(item.weight) + '</td>' +
+            '<td class="mono">' + item.oddsRatio.toFixed(2) + '&times;</td>' +
+            '<td class="mono">' + xVal + '</td>' +
+            '<td class="mono ' + cClass + '" style="font-weight:700;">' + formatSigned(cVal) + '</td>' +
+            '<td style="color:var(--text-2);">' + escapeHtml(item.rationale) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function updateSnapshotSummary(res) {
+      const equipText = res.state.equipment.length ? res.state.equipment.length + ' equip' : '0 equip';
+      document.getElementById('inc-snapshot-summary').textContent =
+        equipText + ' | Before ' + res.before.score + ' \u2192 After ' + res.after.score + ' (' + res.after.classification.tier + ')';
+    }
+
+    function renderIncidentLog() {
+      document.getElementById('tab-count-incidents').textContent = String(incidents.length);
+      const listEl = document.getElementById('incident-list');
+
+      const filtered = incidents.filter((rec) => incidentFilter === 'all' || rec.type === incidentFilter);
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="incident-card"><div class="incident-title">No matching records</div><div class="incident-notes">Use the form on the left or click "Log Scan" in the top bar to save lab assessments into localStorage.</div></div>';
+      } else {
+        const typeMeta = {
+          prelab: { label: 'Pre-Lab Check', cls: 'badge-cyan' },
+          nearmiss: { label: 'Near-Miss', cls: 'badge-amber' },
+          incident: { label: 'Incident', cls: 'badge-red' },
+          audit: { label: 'Lab Audit', cls: 'badge-indigo' }
+        };
+        listEl.innerHTML = filtered.map((rec) => {
+          const tm = typeMeta[rec.type] || typeMeta.prelab;
+          const dateStr = new Date(rec.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const eqTags = (rec.equipment || []).map((id) => (E.EQUIPMENT.find((e) => e.id === id) || {}).short || id).join(', ') || 'None';
+          const cls = E.classifyRisk(rec.afterScore);
+          return (
+            '<div class="incident-card">' +
+              '<div class="incident-head">' +
+                '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+                  '<span class="badge-pill ' + tm.cls + '">' + tm.label + '</span>' +
+                  '<span class="incident-title">' + escapeHtml(rec.title) + '</span>' +
+                '</div>' +
+                '<div style="display:flex; align-items:center; gap:6px;">' +
+                  '<span class="mono" style="font-size:0.75rem; color:' + cls.color + '; font-weight:700;">' + rec.beforeScore + '&rarr;' + rec.afterScore + ' (' + rec.tier + ')</span>' +
+                  '<button type="button" class="btn btn-sm" data-del-id="' + escapeHtml(rec.id) + '" style="padding:2px 7px; font-size:0.7rem;" aria-label="Delete log entry">&times;</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="incident-meta">' +
+                '<span>' + escapeHtml(dateStr) + '</span> &middot; ' +
+                '<span>By <strong>' + escapeHtml(rec.reporter) + '</strong></span> &middot; ' +
+                '<span>Equipment: ' + escapeHtml(eqTags) + '</span> &middot; ' +
+                '<span>Controls: ' + rec.controlsApplied + '/' + rec.controlsTotal + '</span>' +
+              '</div>' +
+              (rec.notes ? '<div class="incident-notes">' + escapeHtml(rec.notes) + '</div>' : '') +
+            '</div>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('button[data-del-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            incidents = incidents.filter((r) => r.id !== btn.dataset.delId);
+            saveIncidents(incidents);
+            renderIncidentLog();
+            showToast('Deleted log record');
+          });
+        });
+      }
+
+      if (activeTab === 'incidents') {
+        drawHistoryChart();
+      }
+    }
+
+    /* --- Printable Safety Brief --- */
+    function buildBriefHtml(res) {
+      const ts = new Date().toLocaleString();
+      const eqNames = res.state.equipment.length
+        ? res.state.equipment.map((id) => (E.EQUIPMENT.find((e) => e.id === id) || {}).name || id).join(', ')
+        : 'None selected (Idle bench)';
+
+      const ppeHtml = res.ppe.length
+        ? res.ppe.map((p) =>
+            '<li><span class="brief-box">' + (p.applied ? '&#10003;' : '') + '</span><div><strong>' + escapeHtml(p.title) + '</strong> (' + escapeHtml(p.standard) + ', ' + (p.required ? 'REQUIRED' : 'Rec.') + ') &mdash; ' + escapeHtml(p.reason) + '</div></li>'
+          ).join('')
+        : '<li><span class="brief-box"></span><div>Standard lab attire and safety glasses inside active lab boundaries.</div></li>';
+
+      const mitHtml = res.mitigations.length
+        ? res.mitigations.map((m, idx) =>
+            '<li><span class="brief-box">' + (m.applied ? '&#10003;' : '') + '</span><div><strong>' + (idx + 1) + '. [' + escapeHtml(m.tier) + '] ' + escapeHtml(m.title) + '</strong><br/>' + escapeHtml(m.detail) + '</div></li>'
+          ).join('')
+        : '<li><span class="brief-box"></span><div>No active engineering controls required for idle bench.</div></li>';
+
+      const ixHtml = res.activeInteractions.length
+        ? '<h2>Compounding Hazard Warnings</h2><ul class="brief-list">' +
+          res.activeInteractions.map((ix) =>
+            '<li><span class="brief-box">!</span><div><strong>' + escapeHtml(ix.label) + ' (+' + ix.weight.toFixed(2) + ' log-odds):</strong> ' + escapeHtml(ix.rationale) + '</div></li>'
+          ).join('') + '</ul>'
+        : '';
+
+      const domainRows = res.domains.map((d) =>
+        '<tr><td>' + escapeHtml(d.name) + '</td><td class="mono">' + d.beforeScore + '/100</td><td class="mono"><strong>' + d.afterScore + '/100</strong></td><td class="mono">' + (d.delta > 0 ? '-' + d.delta : '0') + '</td></tr>'
+      ).join('');
+
+      return (
+        '<div class="brief-header">' +
+          '<div>' +
+            '<h1>LabGuard AI &mdash; Pre-Flight Lab Safety Brief</h1>' +
+            '<div style="color:#475569; font-size:0.8rem;">University Engineering Lab Risk Assessment &amp; Clearance Sheet</div>' +
+          '</div>' +
+          '<div style="text-align:right; font-size:0.78rem; color:#334155;">' +
+            '<div><strong>Timestamp:</strong> ' + escapeHtml(ts) + '</div>' +
+            '<div><strong>Model:</strong> ' + escapeHtml(res.meta.name) + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="brief-kpis">' +
+          '<div class="brief-kpi"><small>Baseline Risk</small><strong>' + res.before.score + '/100 (' + res.before.classification.tier + ')</strong></div>' +
+          '<div class="brief-kpi"><small>Residual Risk</small><strong>' + res.after.score + '/100 (' + res.after.classification.tier + ')</strong></div>' +
+          '<div class="brief-kpi"><small>Risk Reduction</small><strong>-' + res.comparison.pointReduction + ' pts (' + res.comparison.reductionPct + '%)</strong></div>' +
+          '<div class="brief-kpi"><small>Clearance</small><strong style="font-size:0.86rem;">' + escapeHtml(res.after.classification.clearance) + '</strong></div>' +
+        '</div>' +
+
+        '<h2>Lab Configuration</h2>' +
+        '<div style="font-size:0.82rem; display:grid; grid-template-columns:1fr 1fr; gap:6px 16px;">' +
+          '<div><strong>Equipment:</strong> ' + escapeHtml(eqNames) + '</div>' +
+          '<div><strong>Experience:</strong> ' + escapeHtml(E.EXPERIENCE_COEFFS[res.state.experience].label) + '</div>' +
+          '<div><strong>Ventilation:</strong> ' + escapeHtml(E.ENVIRONMENT_COEFFS.ventilation[res.state.ventilation].label) + '</div>' +
+          '<div><strong>Workspace:</strong> ' + escapeHtml(E.ENVIRONMENT_COEFFS.workspace[res.state.workspace].label) + '</div>' +
+          '<div><strong>Supervision:</strong> ' + escapeHtml(E.ENVIRONMENT_COEFFS.supervision[res.state.supervision].label) + '</div>' +
+          '<div><strong>Session / Mode:</strong> ' + res.state.sessionHours + 'h' + (res.state.prototypeMode ? ' (Untested Prototype)' : ' (Standard Run)') + '</div>' +
+        '</div>' +
+
+        ixHtml +
+
+        '<div class="brief-grid">' +
+          '<div><h2>PPE Checklist</h2><ul class="brief-list">' + ppeHtml + '</ul></div>' +
+          '<div><h2>Hazard Domain Summary</h2><table style="border:1px solid #cbd5e1;"><thead><tr><th style="background:#f1f5f9;color:#334155;">Domain</th><th style="background:#f1f5f9;color:#334155;">Before</th><th style="background:#f1f5f9;color:#334155;">After</th><th style="background:#f1f5f9;color:#334155;">Delta</th></tr></thead><tbody>' + domainRows + '</tbody></table></div>' +
+        '</div>' +
+
+        '<h2>Step-by-Step Mitigation Plan</h2>' +
+        '<ul class="brief-list">' + mitHtml + '</ul>' +
+
+        '<div class="signoff-grid">' +
+          '<div><div class="signoff-line"></div><div style="font-size:0.74rem; color:#475569;">Operator Name &amp; Signature</div></div>' +
+          '<div><div class="signoff-line"></div><div style="font-size:0.74rem; color:#475569;">Lab Buddy / TA Verification</div></div>' +
+          '<div><div class="signoff-line"></div><div style="font-size:0.74rem; color:#475569;">Date / E-Stop Confirmed</div></div>' +
+        '</div>' +
+
+        '<div class="brief-disclaimer">' +
+          '<strong>Illustrative Synthetic Model &amp; AI Disclosure:</strong> ' + escapeHtml(res.meta.syntheticDisclosure) +
+          ' Built with Antigravity / Gemini for SLAY HACKS 2026. This sheet supports pre-lab planning and does not replace official institutional EHS approval or SDS documentation.' +
+        '</div>'
+      );
+    }
+
+    function openBriefModal() {
+      if (!lastResult) return;
+      document.getElementById('brief-preview-content').innerHTML = buildBriefHtml(lastResult);
+      document.getElementById('brief-modal').classList.add('open');
+    }
+
+    function closeBriefModal() {
+      document.getElementById('brief-modal').classList.remove('open');
+    }
+
+    /* --- Bootstrap --- */
+    initPresets();
+    initEquipmentGrid();
+    bindUIEvents();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
